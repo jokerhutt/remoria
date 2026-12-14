@@ -10,7 +10,7 @@ public partial class PawnRenderer : Node2D
     private static readonly Texture2D PawnTexture = GD.Load<Texture2D>("res://assets/sprites/pawn_idle.png");
     private World _world;
     private readonly Dictionary<Pawn, PawnView> _views = new Dictionary<Pawn, PawnView>();
-
+    
     public void Init(World world) { _world = world; }
 
     public override void _Process(double delta)
@@ -26,5 +26,11 @@ public partial class PawnRenderer : Node2D
             AddChild(view);
             _views.Add(pawn, view);
         }
+
+        foreach (PawnView view in _views.Values)
+        {
+            view.Sync();
+        }
+        
     }
 }

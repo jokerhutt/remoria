@@ -8,30 +8,29 @@ public partial class PawnView : Sprite2D
 {
     private const int TileSize = 16;
 
-    // Which frame in the sheet is which, counted from 0.
-    // Change these to match the order in your sprite sheet.
     private const int TowardsFrame = 0;
     private const int AwayFrame = 1;
     private const int SideFrame = 2;
 
     public Pawn Pawn { get; set; }
 
-    public override void _Process(double delta)
+    public void Sync()
     {
         if (Pawn == null)
         {
             return;
         }
 
-        UpdatePosition();
+        Vector2 from = TileToPixel(Pawn.PreviousTile);
+        Vector2 to = TileToPixel(Pawn.Tile);
+        Position = from.Lerp(to, Pawn.StepProgress);
+
         UpdateFrame();
     }
-
-    private void UpdatePosition()
+    
+    private static Vector2 TileToPixel(Vector2I tile)
     {
-        float x = Pawn.Tile.X * TileSize + TileSize / 2f;
-        float y = Pawn.Tile.Y * TileSize + TileSize / 2f;
-        Position = new Vector2(x, y);
+        return new Vector2(tile.X * TileSize + TileSize / 2f, tile.Y * TileSize + TileSize / 2f);
     }
 
     private void UpdateFrame()

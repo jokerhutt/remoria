@@ -11,22 +11,16 @@ public partial class Main : Node2D
     private World _world;
     private Pathfinder _pathfinder;
     private TerrainRenderer _terrain;
+    private PawnRenderer _pawnRenderer;
 
     private const float StepTime = 0.2f;
     private float _stepTimer;
 
     public override void _Process(double delta)
     {
-        _stepTimer += (float)delta;
-
-        while (_stepTimer >= StepTime)
+        foreach (Pawn pawn in _world.Pawns)
         {
-            _stepTimer -= StepTime;
-
-            foreach (Pawn pawn in _world.Pawns)
-            {
-                pawn.Step();
-            }
+            pawn.Update((float)delta, StepTime);
         }
     }
 
@@ -39,8 +33,9 @@ public partial class Main : Node2D
 
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
         _terrain.Draw(_world);
-        
-        GetNode<PawnRenderer>("Pawns").Init(_world);
+
+        _pawnRenderer = GetNode<PawnRenderer>("Pawns");
+        _pawnRenderer.Init(_world);
 
     }
     
