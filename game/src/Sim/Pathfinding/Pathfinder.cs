@@ -24,7 +24,12 @@ public class Pathfinder
             for (int x = 0; x < world.Width; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
+                
+                // set collidable
                 _grid.SetPointSolid(tile, !world.IsWalkable(tile));
+                
+                // set move costs
+                _grid.SetPointWeightScale(tile, world.GetMoveCost(tile));
             }
         }
     }

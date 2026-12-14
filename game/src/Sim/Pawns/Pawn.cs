@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using System.Collections.Generic;
 
@@ -12,6 +13,9 @@ public class Pawn
     public float StepProgress => _stepDuration > 0f ? _stepElapsed / _stepDuration : 1f;
     
     public string Name { get;  }
+
+    public float Speed { get; set; } = 1.5f;
+    
     public Direction Facing { get; private set; }
     public Vector2I Tile { get; private set; }
     public Vector2I PreviousTile { get; private set; }
@@ -39,11 +43,11 @@ public class Pawn
         
     }
 
-    public void Update(float delta, float baseStepTime)
+    public void Update(float delta, World world)
     {
         if (_stepDuration == 0f)
         {
-            if (!StartNextStep(baseStepTime))
+            if (!StartNextStep(world))
             {
                 return;
             }
@@ -55,7 +59,7 @@ public class Pawn
         {
             _stepElapsed -= _stepDuration;
 
-            if (!StartNextStep(baseStepTime))
+            if (!StartNextStep(world))
             {
                 PreviousTile = Tile;
                 _stepElapsed = 0f;
@@ -65,16 +69,17 @@ public class Pawn
         }
     }
 
-    private bool StartNextStep(float baseStepTime)
+    private bool StartNextStep(World world)
     {
-        if (_path.Count == 0)
+        if (_path.Count == 0 || Speed <= 0f)
         {
             return false;
         }
 
         Vector2I next = _path.Dequeue();
         bool diagonal = next.X != Tile.X && next.Y != Tile.Y;
-        _stepDuration = diagonal ? baseStepTime * 1.41421356f : baseStepTime;
+        float distance = diagonal ? Mathf.Sqrt2 : 1f;
+        _stepDuration = distance * world.GetMoveCost(next) / Speed;
 
         PreviousTile = Tile;
         Facing = GetDirection(Tile, next);

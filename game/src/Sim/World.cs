@@ -31,5 +31,17 @@ public class World
         return terrain == Terrain.Grass;
     }
 
+    public float GetMoveCost(Vector2I tile)
+    {
+        Terrain terrain = GetTerrain(tile.X, tile.Y);
+
+        switch (terrain)
+        {
+            case Terrain.Grass: return 1.5f;
+            default: return 1.5f;
+        }
+        
+    }
+
     public Terrain GetTerrain(int x, int y) => _terrain[y * Width + x];
 }

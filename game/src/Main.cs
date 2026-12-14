@@ -13,14 +13,13 @@ public partial class Main : Node2D
     private TerrainRenderer _terrain;
     private PawnRenderer _pawnRenderer;
 
-    private const float StepTime = 0.2f;
     private float _stepTimer;
 
     public override void _Process(double delta)
     {
         foreach (Pawn pawn in _world.Pawns)
         {
-            pawn.Update((float)delta, StepTime);
+            pawn.Update((float)delta, _world);
         }
     }
 
