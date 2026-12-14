@@ -1,0 +1,9 @@
+.godot/
+*.translation
+export/
+builds/
+# C# build output
+.mono/
+bin/
+obj/
+.idea/
