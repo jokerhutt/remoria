@@ -1,11 +1,9 @@
 using Godot;
-using System;
-using System.Collections;
 using System.Collections.Generic;
 
 namespace Remoria.Sim.Pawns;
 
-public partial class Pawn : Sprite2D
+public class Pawn
 {
     
     public string Name { get;  }

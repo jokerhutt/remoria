@@ -1,0 +1,63 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using Remoria.Sim;
+using Remoria.Sim.Pathfinding;
+using Remoria.Sim.Pawns;
+using Remoria.View;
+
+public partial class Main : Node2D
+{
+    private World _world;
+    private Pathfinder _pathfinder;
+    private TerrainRenderer _terrain;
+
+    private const float StepTime = 0.2f;
+    private float _stepTimer;
+
+    public override void _Process(double delta)
+    {
+        _stepTimer += (float)delta;
+
+        while (_stepTimer >= StepTime)
+        {
+            _stepTimer -= StepTime;
+
+            foreach (Pawn pawn in _world.Pawns)
+            {
+                pawn.Step();
+            }
+        }
+    }
+
+    public override void _Ready()
+    {
+        _world = new World(20, 20);
+        _pathfinder = new Pathfinder(_world);
+        
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+
+        _terrain = GetNode<TerrainRenderer>("TerrainLayer");
+        _terrain.Draw(_world);
+        
+        GetNode<PawnRenderer>("Pawns").Init(_world);
+
+    }
+    
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (inputEvent is InputEventMouseButton mouseButton
+            && mouseButton.Pressed
+            && mouseButton.ButtonIndex == MouseButton.Left)
+        {
+            Vector2I target = _terrain.LocalToMap(_terrain.GetLocalMousePosition());
+            Pawn pawn = _world.Pawns[0];
+
+            List<Vector2I> path = _pathfinder.FindPath(pawn.Tile, target);
+            GD.Print($"from {pawn.Tile} to {target}: {string.Join(" ", path)}");
+
+            pawn.SetPath(path);
+        }
+    }
+    
+}
