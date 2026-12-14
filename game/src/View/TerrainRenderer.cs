@@ -3,11 +3,13 @@ using Remoria.Sim;
 
 namespace Remoria.View;
 
+[Tool]
 public partial class TerrainRenderer : TileMapLayer
 {
     public override void _Ready()
     {
-        var world = new World(100, 100);
+        Clear();
+        var world = new World(20, 20);
 
         for (int y = 0; y < world.Height; y++)
         {

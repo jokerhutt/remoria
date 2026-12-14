@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://jxopgq2hwbrn"]
+
+[ext_resource type="Texture2D" uid="uid://3q61tf0eakck" path="res://assets/sprites/pawn_idle.png" id="1_ccfo0"]
+[ext_resource type="Script" uid="uid://dcw8e0e4nhsqf" path="res://src/View/PawnView.cs" id="2_eqwak"]
+
+[node name="Sprite2D" type="Sprite2D"]
+texture = ExtResource("1_ccfo0")
+vframes = 3
+script = ExtResource("2_eqwak")

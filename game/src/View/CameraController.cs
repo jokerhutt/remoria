@@ -2,6 +2,7 @@ using Godot;
 
 namespace Remoria.View;
 
+[Tool]
 public partial class CameraController : Camera2D
 {
     private float _panSpeed = 500f;
