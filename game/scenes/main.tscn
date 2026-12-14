@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3 uid="uid://hue5imi0234o"]
+
+[ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
+[ext_resource type="Script" uid="uid://7asj3hgn5a70" path="res://src/View/TerrainRenderer.cs" id="2_jyhfs"]
+[ext_resource type="Script" uid="uid://dfr003vo21wcq" path="res://src/View/CameraController.cs" id="3_tbgi4"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
+texture = ExtResource("1_sugp2")
+0:0/0 = 0
+1:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_o6xl0"]
+sources/0 = SubResource("TileSetAtlasSource_tefeu")
+
+[node name="Main" type="Node2D"]
+
+[node name="TerrainLayer" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_o6xl0")
+script = ExtResource("2_jyhfs")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("3_tbgi4")
