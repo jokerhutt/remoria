@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=18 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://cjnpvds1amdyb" path="res://assets/tiles/items.png" id="6_85g3d"]
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
 [ext_resource type="Script" uid="uid://cki1c0rhskeo7" path="res://src/View/ZoneRenderer.cs" id="8_choun"]
+[ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -58,3 +59,10 @@ script = ExtResource("3_tbgi4")
 
 [node name="Pawns" type="Node2D" parent="."]
 script = ExtResource("1_jyhfs")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="ResourceList" type="Label" parent="CanvasLayer"]
+offset_right = 40.0
+offset_bottom = 23.0
+script = ExtResource("11_ya4ey")

@@ -132,4 +132,27 @@ public class World
     {
         _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
     }
+    
+    public Dictionary<ItemInfo, int> GetStockpileTotals()
+    {
+        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
+
+        foreach (Stockpile stockpile in Stockpiles)
+        {
+            foreach (Vector2I tile in stockpile.Tiles)
+            {
+                ItemStack item = GetItem(tile);
+                if (item == null)
+                {
+                    continue;
+                }
+
+                totals.TryGetValue(item.Info, out int current);
+                totals[item.Info] = current + item.Count;
+            }
+        }
+
+        return totals;
+    }
+    
 }

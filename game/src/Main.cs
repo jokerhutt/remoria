@@ -20,6 +20,8 @@ public partial class Main : Node2D
     private PawnRenderer _pawnRenderer;
     private ZoneRenderer _zoneRenderer;
 
+    private ResourceListUI _resourceList;
+
     private float _stepTimer;
 
     public override void _Process(double delta)
@@ -37,6 +39,7 @@ public partial class Main : Node2D
                 pawn.Carrying = null;
                 pawn.HaulTarget = null;
                 _itemRenderer.Render(_world);
+                _resourceList.Render(_world);
             }
         }
     }
@@ -84,6 +87,9 @@ public partial class Main : Node2D
         _zoneRenderer = GetNode<ZoneRenderer>("ZoneLayer");
         _zoneRenderer.Render(_world);
 
+        _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
+        _resourceList.Render(_world);
+
     }
     
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -105,6 +111,7 @@ public partial class Main : Node2D
                         pawn.HaulTarget = target;
                         pawn.SetPath(_pathfinder.FindPath(pawn.Tile, target.Value));
                         _itemRenderer.Render(_world);
+                        _resourceList.Render(_world);
                     }
                     else
                     {
