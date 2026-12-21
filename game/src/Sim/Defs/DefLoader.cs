@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Godot;
+using Remoria.Sim.Structures;
+
+namespace Remoria.Sim.Defs;
+
+public class DefLoader
+{
+
+    private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
+    public static void LoadAll()
+    {
+        List<string> errors = new List<string>();
+
+        LoadStructures(errors);
+
+        if (errors.Count > 0)
+        {
+            string message = "Data errors:\n" + string.Join("\n", errors);
+            GD.PushError(message);
+            throw new InvalidOperationException(message);
+        }
+    }
+
+    private static void LoadStructures(List<string> errors)
+    {
+
+        string text = FileAccess.GetFileAsString("res://data/structures.json");
+        Dictionary<string, StructureJson> raw =
+            JsonSerializer.Deserialize<Dictionary<string, StructureJson>>(text, Options);
+
+        foreach (KeyValuePair<string, StructureJson> entry in raw)
+        {
+            string id = entry.Key;
+            StructureJson json = entry.Value;
+
+            if (!Enum.TryParse(json.Kind, out StructureKind kind))
+            {
+                errors.Add($"{id}: unknown kind \"{json.Kind}\"");
+                continue;
+            }
+            if (json.Size == null || json.Size.Length != 2)
+            {
+                errors.Add($"{id}: size must be [width, height]");
+                continue;
+            }
+            if (json.MaxHp <= 0)
+            {
+                errors.Add($"{id}: maxHp must be > 0");
+                continue;
+            }
+
+            Vector2I size = new Vector2I(json.Size[0], json.Size[1]);
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp));
+        }
+        
+    }
+
+}

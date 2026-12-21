@@ -1,0 +1,44 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace Remoria.Sim.Structures;
+
+public class StructureInfo
+{
+    public string Id { get;  }
+    public StructureKind Kind { get; }
+    public bool BlocksMovement;
+    public Vector2I Size;
+    public int MaxHp;
+    
+    // public RoomTypeInfo Room { get; internal set; }
+    public bool isCore { get; internal set; }
+
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp)
+    {
+        Id = id;
+        Kind = kind;
+        BlocksMovement = blocksMovement;
+        Size = size;
+        MaxHp = maxHp;
+    }
+    
+    private static readonly Dictionary<string, StructureInfo> ById = new Dictionary<string, StructureInfo>();
+    public static IEnumerable<StructureInfo> All => ById.Values;
+
+    public static StructureInfo Get(string id)
+    {
+        return ById[id];
+    }
+
+    public static bool TryGet(string id, out StructureInfo info)
+    {
+        return ById.TryGetValue(id, out info);
+    }
+
+    internal static void Register(StructureInfo info)
+    {
+        ById.Add(info.Id, info);
+    }
+
+}

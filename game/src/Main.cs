@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using Remoria.Sim;
+using Remoria.Sim.Defs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
 using Remoria.View;
@@ -25,8 +26,13 @@ public partial class Main : Node2D
 
     public override void _Ready()
     {
+        
+        // Load JSON defs
+        DefLoader.LoadAll();
+        
         _world = new World(20, 20);
         _pathfinder = new Pathfinder(_world);
+
         
         _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
 

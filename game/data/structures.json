@@ -1,0 +1,3 @@
+{
+  "stone_wall":     { "kind": "Wall",      "blocksMovement": true,  "size": [1, 1], "maxHp": 300 },
+}
