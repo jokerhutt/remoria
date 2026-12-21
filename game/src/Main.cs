@@ -32,19 +32,29 @@ public partial class Main : Node2D
         // Load JSON defs
         DefLoader.LoadAll();
         
+        // Init World
         _world = new World(20, 20);
+
+        // Initial Spawn
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        
+        for (int i = 10; i < 14; i++)
+        {
+            _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
+        }
+        
+        // Init Pathfinder
         _pathfinder = new Pathfinder(_world);
 
-        
-        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
-        _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(12, 10));
-
+        // Init Terrain Render
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
         _terrain.Draw(_world);
 
+        // Init Structure Render
         _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
         _structureRenderer.Draw(_world);
 
+        // Init Pawn Render
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);
 

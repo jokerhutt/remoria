@@ -28,6 +28,14 @@ public class World
     
     public bool IsWalkable(Vector2I tile)
     {
+
+        Structure structure = GetStructure(tile);
+
+        if (structure != null && structure.Info.BlocksMovement)
+        {
+            return false;
+        }
+        
         Terrain terrain = GetTerrain(tile.X, tile.Y);
         
         //TODO update 

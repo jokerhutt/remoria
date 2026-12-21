@@ -14,7 +14,7 @@ public class Pawn
     
     public string Name { get;  }
 
-    public float Speed { get; set; } = 1.5f;
+    public float Speed { get; set; } = 2.0f;
     
     public Direction Facing { get; private set; }
     public Vector2I Tile { get; private set; }
