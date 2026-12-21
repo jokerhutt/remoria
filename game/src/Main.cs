@@ -5,6 +5,7 @@ using Remoria.Sim;
 using Remoria.Sim.Defs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Structures;
 using Remoria.View;
 
 public partial class Main : Node2D
@@ -12,6 +13,7 @@ public partial class Main : Node2D
     private World _world;
     private Pathfinder _pathfinder;
     private TerrainRenderer _terrain;
+    private StructureRenderer _structureRenderer;
     private PawnRenderer _pawnRenderer;
 
     private float _stepTimer;
@@ -35,9 +37,13 @@ public partial class Main : Node2D
 
         
         _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(12, 10));
 
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
         _terrain.Draw(_world);
+
+        _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
+        _structureRenderer.Draw(_world);
 
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);

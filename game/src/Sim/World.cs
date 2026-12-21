@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Structures;
 
 namespace Remoria.Sim; 
 
@@ -8,12 +9,14 @@ public class World
 {
     public readonly int Width, Height;
     private readonly Terrain[] _terrain;
+    private readonly Structure[] _structures;
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     public World(int width, int height)
     {
         Width = width; Height = height;
         _terrain = new Terrain[width * height];
+        _structures = new Structure[width * height];
     }
 
     public Pawn SpawnPawn(Vector2I tile)
@@ -44,4 +47,14 @@ public class World
     }
 
     public Terrain GetTerrain(int x, int y) => _terrain[y * Width + x];
+
+    public Structure GetStructure(Vector2I tile)
+    {
+        return _structures[tile.Y * Width + tile.X];
+    }
+
+    public void PlaceStructure(StructureInfo info, Vector2I tile)
+    {
+        _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
+    }
 }

@@ -10,16 +10,18 @@ public class StructureInfo
     public bool BlocksMovement;
     public Vector2I Size;
     public int MaxHp;
+    public Vector2I Sprite { get; }
     
     // public RoomTypeInfo Room { get; internal set; }
     public bool isCore { get; internal set; }
 
-    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp)
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite)
     {
         Id = id;
         Kind = kind;
         BlocksMovement = blocksMovement;
         Size = size;
+        Sprite = sprite;
         MaxHp = maxHp;
     }
     

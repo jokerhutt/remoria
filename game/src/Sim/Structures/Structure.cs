@@ -10,12 +10,12 @@ public class Structure
     public Vector2I Size { get; }
     public int Hp { get; set; }
 
-    public Structure(StructureInfo info, Vector2I origin, Vector2I size, int hp)
+    public Structure(StructureInfo info, Vector2I origin)
     {
         Info = info;
         Origin = origin;
-        Size = size;
-        Hp = hp;
+        Size = info.Size;
+        Hp = info.MaxHp;
     }
 
 

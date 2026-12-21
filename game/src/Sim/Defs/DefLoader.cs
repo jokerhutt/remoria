@@ -45,19 +45,28 @@ public class DefLoader
                 errors.Add($"{id}: unknown kind \"{json.Kind}\"");
                 continue;
             }
+
             if (json.Size == null || json.Size.Length != 2)
             {
                 errors.Add($"{id}: size must be [width, height]");
                 continue;
             }
+
             if (json.MaxHp <= 0)
             {
                 errors.Add($"{id}: maxHp must be > 0");
                 continue;
             }
 
+            if (json.Sprite == null || json.Sprite.Length != 2)
+            {
+                errors.Add($"{id}: sprite must be [column, row]");
+                continue;
+            }
+
             Vector2I size = new Vector2I(json.Size[0], json.Size[1]);
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp));
+            Vector2I sprite = new Vector2I(json.Sprite[0], json.Sprite[1]);
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite));
         }
         
     }

@@ -6,4 +6,7 @@ internal class StructureJson
     public bool BlocksMovement { get; set; }
     public int[] Size { get; set; }
     public int MaxHp { get; set; }
+    
+    public int[] Sprite { get; set; }
+    
 }
