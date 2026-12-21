@@ -6,7 +6,7 @@ namespace Remoria.View;
 
 public partial class StructureRenderer : TileMapLayer
 {
-    public void Draw(World world)
+    public void Render(World world)
     {
         Clear();
 

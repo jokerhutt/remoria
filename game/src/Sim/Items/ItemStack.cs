@@ -1,6 +1,6 @@
 using Godot;
 using System;
-
+namespace Remoria.Sim.Items;
 public class ItemStack
 {
     public ItemInfo Info { get; }

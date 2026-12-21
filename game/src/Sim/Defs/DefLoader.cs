@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
+using Remoria.Sim.Items;
 using Remoria.Sim.Structures;
 
 namespace Remoria.Sim.Defs;

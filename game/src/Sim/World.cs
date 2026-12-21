@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Items;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
+using Remoria.Sim.Zones;
 
 namespace Remoria.Sim; 
 
@@ -12,6 +14,9 @@ public class World
     private readonly Terrain[] _terrain;
     private readonly Structure[] _structures;
     private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
+
+    public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
+    
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     public World(int width, int height)
@@ -105,6 +110,22 @@ public class World
         }
 
         return new ItemStack(existing.Info, taken);
+    }
+    
+    public Vector2I? FindStockpileTile(ItemInfo info)
+    {
+        foreach (Stockpile stockpile in Stockpiles)
+        {
+            foreach (Vector2I tile in stockpile.Tiles)
+            {
+                ItemStack existing = GetItem(tile);
+                if (existing == null || existing.Info == info)
+                {
+                    return tile;
+                }
+            }
+        }
+        return null;   // no room anywhere
     }
 
     public void PlaceStructure(StructureInfo info, Vector2I tile)

@@ -1,7 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-
+namespace Remoria.Sim.Items;
 public class ItemInfo
 {
     

@@ -1,12 +1,13 @@
 using Godot;
 using Remoria.Sim;
+using Remoria.Sim.Items;
 
 namespace Remoria.View;
 
 public partial class ItemRenderer: TileMapLayer
 {
 
-    public void Draw(World world)
+    public void Render(World world)
     {
         Clear();
 

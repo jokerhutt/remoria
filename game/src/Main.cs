@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using Remoria.Sim;
 using Remoria.Sim.Defs;
+using Remoria.Sim.Items;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
+using Remoria.Sim.Zones;
 using Remoria.View;
 
 public partial class Main : Node2D
@@ -16,6 +18,7 @@ public partial class Main : Node2D
     private StructureRenderer _structureRenderer;
     private ItemRenderer _itemRenderer;
     private PawnRenderer _pawnRenderer;
+    private ZoneRenderer _zoneRenderer;
 
     private float _stepTimer;
 
@@ -46,24 +49,29 @@ public partial class Main : Node2D
 
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
         
+        _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
+        
         // Init Pathfinder
         _pathfinder = new Pathfinder(_world);
 
         // Init Terrain Render
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
-        _terrain.Draw(_world);
+        _terrain.Render(_world);
 
         // Init Structure Render
         _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
-        _structureRenderer.Draw(_world);
+        _structureRenderer.Render(_world);
         
         // Init Item Render
         _itemRenderer = GetNode<ItemRenderer>("ItemLayer");
-        _itemRenderer.Draw(_world);
+        _itemRenderer.Render(_world);
 
         // Init Pawn Render
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);
+
+        _zoneRenderer = GetNode<ZoneRenderer>("ZoneLayer");
+        _zoneRenderer.Render(_world);
 
     }
     
