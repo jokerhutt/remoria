@@ -2,8 +2,10 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using Remoria.Sim;
+using Remoria.Sim.Defs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Structures;
 using Remoria.View;
 
 public partial class Main : Node2D
@@ -11,6 +13,7 @@ public partial class Main : Node2D
     private World _world;
     private Pathfinder _pathfinder;
     private TerrainRenderer _terrain;
+    private StructureRenderer _structureRenderer;
     private PawnRenderer _pawnRenderer;
 
     private float _stepTimer;
@@ -25,14 +28,33 @@ public partial class Main : Node2D
 
     public override void _Ready()
     {
-        _world = new World(20, 20);
-        _pathfinder = new Pathfinder(_world);
         
-        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        // Load JSON defs
+        DefLoader.LoadAll();
+        
+        // Init World
+        _world = new World(20, 20);
 
+        // Initial Spawn
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        
+        for (int i = 10; i < 14; i++)
+        {
+            _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
+        }
+        
+        // Init Pathfinder
+        _pathfinder = new Pathfinder(_world);
+
+        // Init Terrain Render
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
         _terrain.Draw(_world);
 
+        // Init Structure Render
+        _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
+        _structureRenderer.Draw(_world);
+
+        // Init Pawn Render
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);
 

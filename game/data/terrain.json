@@ -1,0 +1,5 @@
+{
+  "grass": { "walkable": true,  "moveCost": 1.5 },
+  "stone": { "walkable": true,  "moveCost": 1.3 },
+  "water": { "walkable": false, "moveCost": 0 }
+}

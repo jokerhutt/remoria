@@ -1,0 +1,27 @@
+using Godot;
+using Remoria.Sim;
+using Remoria.Sim.Structures;
+
+namespace Remoria.View;
+
+public partial class StructureRenderer : TileMapLayer
+{
+    public void Draw(World world)
+    {
+        Clear();
+
+        for (int y = 0; y < world.Height; y++)
+        {
+            for (int x = 0; x < world.Width; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+                Structure structure = world.GetStructure(tile);
+
+                if (structure != null)
+                {
+                    SetCell(tile, 0, structure.Info.Sprite);
+                }
+            }
+        }
+    }
+}
