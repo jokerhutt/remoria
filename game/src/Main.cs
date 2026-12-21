@@ -28,6 +28,17 @@ public partial class Main : Node2D
         {
             pawn.Update((float)delta, _world);
         }
+
+        foreach (Pawn pawn in _world.Pawns)
+        {
+            if (pawn.Carrying != null && pawn.HaulTarget == pawn.Tile && !pawn.IsMoving)
+            {
+                _world.AddItem(pawn.Carrying.Info, pawn.Carrying.Count, pawn.Tile);
+                pawn.Carrying = null;
+                pawn.HaulTarget = null;
+                _itemRenderer.Render(_world);
+            }
+        }
     }
 
     public override void _Ready()
@@ -77,6 +88,32 @@ public partial class Main : Node2D
     
     public override void _UnhandledInput(InputEvent inputEvent)
     {
+
+        if (inputEvent is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.E)
+        {
+            Pawn pawn = _world.Pawns[0];
+
+            if (pawn.Carrying == null && !pawn.IsMoving)
+            {
+                ItemStack picked = _world.TakeItem(pawn.Tile, 10);
+                if (picked != null)
+                {
+                    Vector2I? target = _world.FindStockpileTile(picked.Info);
+                    if (target != null)
+                    {
+                        pawn.Carrying = picked;
+                        pawn.HaulTarget = target;
+                        pawn.SetPath(_pathfinder.FindPath(pawn.Tile, target.Value));
+                        _itemRenderer.Render(_world);
+                    }
+                    else
+                    {
+                        _world.AddItem(picked.Info, picked.Count, pawn.Tile);
+                    }
+                }
+            }
+        }
+        
         if (inputEvent is InputEventMouseButton mouseButton
             && mouseButton.Pressed
             && mouseButton.ButtonIndex == MouseButton.Left)
