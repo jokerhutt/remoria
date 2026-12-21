@@ -19,6 +19,7 @@ public class DefLoader
         List<string> errors = new List<string>();
 
         LoadStructures(errors);
+        LoadItems(errors);
 
         if (errors.Count > 0)
         {
@@ -26,6 +27,35 @@ public class DefLoader
             GD.PushError(message);
             throw new InvalidOperationException(message);
         }
+    }
+
+    private static void LoadItems(List<string> errors)
+    {
+        string text = FileAccess.GetFileAsString("res://data/items.json");
+        Dictionary<string, ItemJson> raw = JsonSerializer.Deserialize <Dictionary<string, ItemJson>>(text, Options);
+
+        foreach (KeyValuePair<string, ItemJson> entry in raw)
+        {
+            string id = entry.Key;
+            ItemJson json = entry.Value;
+           
+            if (json.StackSize <= 0)
+            {
+                errors.Add($"{id}: StackSize must be > 0");
+                continue;
+            }
+
+            if (json.Sprite == null || json.Sprite.Length != 2)
+            {
+                errors.Add($"{id}: sprite must be [column, row]");
+                continue;
+            }
+            
+            Vector2I sprite = new Vector2I(json.Sprite[0], json.Sprite[1]);
+            ItemInfo.Register(new ItemInfo(id, json.StackSize, sprite));
+            
+        }
+        
     }
 
     private static void LoadStructures(List<string> errors)

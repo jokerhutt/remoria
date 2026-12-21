@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Pawns;
@@ -10,6 +11,7 @@ public class World
     public readonly int Width, Height;
     private readonly Terrain[] _terrain;
     private readonly Structure[] _structures;
+    private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     public World(int width, int height)
@@ -59,6 +61,50 @@ public class World
     public Structure GetStructure(Vector2I tile)
     {
         return _structures[tile.Y * Width + tile.X];
+    }
+
+    public ItemStack GetItem(Vector2I tile)
+    {
+        _items.TryGetValue(tile, out ItemStack item);
+        return item;
+    }
+
+    public bool AddItem(ItemInfo info, int count, Vector2I tile)
+    {
+        ItemStack existing = GetItem(tile);
+
+        if (existing == null)
+        {
+            _items[tile] = new ItemStack(info, count);
+            return true;
+        }
+
+        if (existing.Info == info)
+        {
+            existing.Count += count;
+            return true;
+        }
+
+        return false;
+    }
+
+    public ItemStack TakeItem(Vector2I tile, int count)
+    {
+        ItemStack existing = GetItem(tile);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        int taken = Math.Min(count, existing.Count);
+        existing.Count -= taken;
+
+        if (existing.Count == 0)
+        {
+            _items.Remove(tile);
+        }
+
+        return new ItemStack(existing.Info, taken);
     }
 
     public void PlaceStructure(StructureInfo info, Vector2I tile)

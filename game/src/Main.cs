@@ -14,6 +14,7 @@ public partial class Main : Node2D
     private Pathfinder _pathfinder;
     private TerrainRenderer _terrain;
     private StructureRenderer _structureRenderer;
+    private ItemRenderer _itemRenderer;
     private PawnRenderer _pawnRenderer;
 
     private float _stepTimer;
@@ -42,6 +43,8 @@ public partial class Main : Node2D
         {
             _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
         }
+
+        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
         
         // Init Pathfinder
         _pathfinder = new Pathfinder(_world);
@@ -53,6 +56,10 @@ public partial class Main : Node2D
         // Init Structure Render
         _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
         _structureRenderer.Draw(_world);
+        
+        // Init Item Render
+        _itemRenderer = GetNode<ItemRenderer>("ItemLayer");
+        _itemRenderer.Draw(_world);
 
         // Init Pawn Render
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
