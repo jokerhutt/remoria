@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Items;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
+using Remoria.Sim.Zones;
 
 namespace Remoria.Sim; 
 
@@ -10,6 +13,10 @@ public class World
     public readonly int Width, Height;
     private readonly Terrain[] _terrain;
     private readonly Structure[] _structures;
+    private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
+
+    public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
+    
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     public World(int width, int height)
@@ -61,8 +68,91 @@ public class World
         return _structures[tile.Y * Width + tile.X];
     }
 
+    public ItemStack GetItem(Vector2I tile)
+    {
+        _items.TryGetValue(tile, out ItemStack item);
+        return item;
+    }
+
+    public bool AddItem(ItemInfo info, int count, Vector2I tile)
+    {
+        ItemStack existing = GetItem(tile);
+
+        if (existing == null)
+        {
+            _items[tile] = new ItemStack(info, count);
+            return true;
+        }
+
+        if (existing.Info == info)
+        {
+            existing.Count += count;
+            return true;
+        }
+
+        return false;
+    }
+
+    public ItemStack TakeItem(Vector2I tile, int count)
+    {
+        ItemStack existing = GetItem(tile);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        int taken = Math.Min(count, existing.Count);
+        existing.Count -= taken;
+
+        if (existing.Count == 0)
+        {
+            _items.Remove(tile);
+        }
+
+        return new ItemStack(existing.Info, taken);
+    }
+    
+    public Vector2I? FindStockpileTile(ItemInfo info)
+    {
+        foreach (Stockpile stockpile in Stockpiles)
+        {
+            foreach (Vector2I tile in stockpile.Tiles)
+            {
+                ItemStack existing = GetItem(tile);
+                if (existing == null || existing.Info == info)
+                {
+                    return tile;
+                }
+            }
+        }
+        return null;   // no room anywhere
+    }
+
     public void PlaceStructure(StructureInfo info, Vector2I tile)
     {
         _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
     }
+    
+    public Dictionary<ItemInfo, int> GetStockpileTotals()
+    {
+        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
+
+        foreach (Stockpile stockpile in Stockpiles)
+        {
+            foreach (Vector2I tile in stockpile.Tiles)
+            {
+                ItemStack item = GetItem(tile);
+                if (item == null)
+                {
+                    continue;
+                }
+
+                totals.TryGetValue(item.Info, out int current);
+                totals[item.Info] = current + item.Count;
+            }
+        }
+
+        return totals;
+    }
+    
 }

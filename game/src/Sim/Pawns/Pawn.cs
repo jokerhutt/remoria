@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using System.Collections.Generic;
+using Remoria.Sim.Items;
 
 namespace Remoria.Sim.Pawns;
 
@@ -19,6 +20,9 @@ public class Pawn
     public Direction Facing { get; private set; }
     public Vector2I Tile { get; private set; }
     public Vector2I PreviousTile { get; private set; }
+    
+    public ItemStack Carrying { get; set; }
+    public Vector2I? HaulTarget { get; set; }
 
     private readonly Queue<Vector2I> _path = new Queue<Vector2I>();
     
@@ -29,7 +33,7 @@ public class Pawn
 
     public bool IsMoving
     {
-        get { return _path.Count > 0; }
+        get { return _path.Count > 0 || _stepDuration > 0f; }
     }
 
     public void SetPath(List<Vector2I> path)
@@ -86,6 +90,7 @@ public class Pawn
         Tile = next;
         return true;
     }
+
     
     private static Direction GetDirection(Vector2I from, Vector2I to)
     {

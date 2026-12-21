@@ -5,7 +5,7 @@ namespace Remoria.View;
 
 public partial class TerrainRenderer : TileMapLayer
 {
-    public void Draw(World world)
+    public void Render(World world)
     {
         Clear();
         for (int y = 0; y < world.Height; y++)
