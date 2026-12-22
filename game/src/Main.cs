@@ -55,7 +55,9 @@ public partial class Main : Node2D
         }
 
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(6, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(5, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(7, 14));
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(4, 14));
         
         _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));

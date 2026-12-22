@@ -14,7 +14,7 @@ public class HaulJob : Job
 {
     
     public Vector2I ItemTile { get; }
-    public Vector2I TargetTile { get;  }
+    public Vector2I TargetTile { get; private set; }
 
     private HaulStep _step = HaulStep.GoToItem;
 
@@ -54,16 +54,30 @@ public class HaulJob : Job
                 if (!pawn.WalkTo(TargetTile, pathfinder))
                 {
                     pawn.Drop(world, pawn.Tile); // ! can't reach stockpile
+                    pawn.Carrying = null;
                     IsDone = true;
                 }
             }
             else
             {
-                if (!pawn.Drop(world, TargetTile)) // try drop at target tile
+                if (pawn.Drop(world, TargetTile))
                 {
-                    pawn.Drop(world, pawn.Tile); // ! spot got taken: try to drop
+                    IsDone = true;   // everything dropped
+                    return;
                 }
-                IsDone = true;
+
+                // some is left over: find the next stockpile tile with room
+                Vector2I? next = world.FindStockpileTile(pawn.Carrying.Info);
+                if (next != null)
+                {
+                    TargetTile = next.Value;   // walks there next frame
+                }
+                else
+                {
+                    world.DropNearby(pawn.Carrying, pawn.Tile);   // stockpiles full
+                    pawn.Carrying = null;
+                    IsDone = true;
+                }
             }
             
         }

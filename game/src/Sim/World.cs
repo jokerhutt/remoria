@@ -74,25 +74,33 @@ public class World
         return item;
     }
 
-    public bool AddItem(ItemInfo info, int count, Vector2I tile)
+    public int AddItem(ItemInfo info, int count, Vector2I tile)
     {
         ItemStack existing = GetItem(tile);
 
         if (existing == null)
         {
+            int placed = Math.Min(count, info.StackSize);
             _items[tile] = new ItemStack(info, count);
             ItemsChanged?.Invoke();
-            return true;
+            return count - placed;
         }
 
-        if (existing.Info == info)
+        if (existing.Info != info)
         {
-            existing.Count += count;
-            ItemsChanged?.Invoke();
-            return true;
+            return count;
         }
 
-        return false;
+        int room = info.StackSize - existing.Count;
+        int added = Math.Min(count, room);
+
+        if (added > 0)
+        {
+            existing.Count += added;
+            ItemsChanged?.Invoke();
+        }
+
+        return count - added;
     }
 
     public ItemStack TakeItem(Vector2I tile, int count)
@@ -143,6 +151,8 @@ public class World
     
     public void DropNearby(ItemStack stack, Vector2I center)
     {
+        int left = stack.Count;
+        
         for (int radius = 0; radius < Math.Max(Width, Height); radius++)
         {
             for (int y = center.Y - radius; y <= center.Y + radius; y++)
@@ -150,10 +160,17 @@ public class World
                 for (int x = center.X - radius; x <= center.X + radius; x++)
                 {
                     Vector2I tile = new Vector2I(x, y);
-                    if (InBounds(tile) && AddItem(stack.Info, stack.Count, tile))
+                    if (!InBounds(tile))
+                    {
+                        continue;
+                    }
+
+                    left = AddItem(stack.Info, left, tile);
+                    if (left == 0)
                     {
                         return;
                     }
+
                 }
             }
         }
@@ -171,7 +188,8 @@ public class World
             foreach (Vector2I tile in stockpile.Tiles)
             {
                 ItemStack existing = GetItem(tile);
-                if (existing == null || existing.Info == info)
+
+                if (existing == null || (existing.Info == info && existing.Count < info.StackSize))
                 {
                     return tile;
                 }

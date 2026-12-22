@@ -83,16 +83,20 @@ public class Pawn
     {
         if (Carrying == null)
         {
-            return false;
+            return true;
         }
 
-        if (!world.AddItem(Carrying.Info, Carrying.Count, tile))
+        int left = world.AddItem(Carrying.Info, Carrying.Count, tile);
+
+        if (left == 0)
         {
-            return false;
+            Carrying = null;
+            return true;
         }
 
-        Carrying = null;
-        return true;
+        Carrying.Count = left;
+        return false;
+
     }
 
     public void Update(float delta, World world)
