@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Remoria.Sim;
 using Remoria.Sim.Defs;
 using Remoria.Sim.Items;
+using Remoria.Sim.Jobs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
@@ -20,6 +21,8 @@ public partial class Main : Node2D
     private PawnRenderer _pawnRenderer;
     private ZoneRenderer _zoneRenderer;
 
+    private JobSystem _jobSystem;
+
     private ResourceListUI _resourceList;
 
     private float _stepTimer;
@@ -30,18 +33,7 @@ public partial class Main : Node2D
         {
             pawn.Update((float)delta, _world);
         }
-
-        foreach (Pawn pawn in _world.Pawns)
-        {
-            if (pawn.Carrying != null && pawn.HaulTarget == pawn.Tile && !pawn.IsMoving)
-            {
-                _world.AddItem(pawn.Carrying.Info, pawn.Carrying.Count, pawn.Tile);
-                pawn.Carrying = null;
-                pawn.HaulTarget = null;
-                _itemRenderer.Render(_world);
-                _resourceList.Render(_world);
-            }
-        }
+        _jobSystem.Update();
     }
 
     public override void _Ready()
@@ -55,18 +47,24 @@ public partial class Main : Node2D
 
         // Initial Spawn
         _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, (_world.Height / 2) + 1));
         
-        for (int i = 10; i < 14; i++)
+        for (int i = 12; i < 16; i++)
         {
             _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
         }
 
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(6, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(4, 14));
         
         _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
         
         // Init Pathfinder
         _pathfinder = new Pathfinder(_world);
+        
+        // Init Job System
+        _jobSystem = new JobSystem(_world, _pathfinder);
 
         // Init Terrain Render
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
@@ -90,37 +88,16 @@ public partial class Main : Node2D
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
 
+        _world.ItemsChanged += () =>
+        {
+            _itemRenderer.Render(_world);
+            _resourceList.Render(_world);
+        };
+
     }
     
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-
-        if (inputEvent is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.E)
-        {
-            Pawn pawn = _world.Pawns[0];
-
-            if (pawn.Carrying == null && !pawn.IsMoving)
-            {
-                ItemStack picked = _world.TakeItem(pawn.Tile, 10);
-                if (picked != null)
-                {
-                    Vector2I? target = _world.FindStockpileTile(picked.Info);
-                    if (target != null)
-                    {
-                        pawn.Carrying = picked;
-                        pawn.HaulTarget = target;
-                        pawn.SetPath(_pathfinder.FindPath(pawn.Tile, target.Value));
-                        _itemRenderer.Render(_world);
-                        _resourceList.Render(_world);
-                    }
-                    else
-                    {
-                        _world.AddItem(picked.Info, picked.Count, pawn.Tile);
-                    }
-                }
-            }
-        }
-        
         if (inputEvent is InputEventMouseButton mouseButton
             && mouseButton.Pressed
             && mouseButton.ButtonIndex == MouseButton.Left)

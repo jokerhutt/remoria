@@ -2,6 +2,7 @@ using System;
 using Godot;
 using System.Collections.Generic;
 using Remoria.Sim.Items;
+using Remoria.Sim.Jobs;
 using Remoria.Sim.Pathfinding;
 
 namespace Remoria.Sim.Pawns;
@@ -22,8 +23,9 @@ public class Pawn
     public Vector2I Tile { get; private set; }
     public Vector2I PreviousTile { get; private set; }
     
+    public Job CurrentJob { get; set; }
+    
     public ItemStack Carrying { get; set; }
-    public Vector2I? HaulTarget { get; set; }
 
     private readonly Queue<Vector2I> _path = new Queue<Vector2I>();
     

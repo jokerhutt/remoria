@@ -14,11 +14,11 @@ public class World
     private readonly Terrain[] _terrain;
     private readonly Structure[] _structures;
     private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
-
     public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
-    
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
+    public event Action ItemsChanged;
+    
     public World(int width, int height)
     {
         Width = width; Height = height;
@@ -81,12 +81,14 @@ public class World
         if (existing == null)
         {
             _items[tile] = new ItemStack(info, count);
+            ItemsChanged?.Invoke();
             return true;
         }
 
         if (existing.Info == info)
         {
             existing.Count += count;
+            ItemsChanged?.Invoke();
             return true;
         }
 
@@ -109,7 +111,57 @@ public class World
             _items.Remove(tile);
         }
 
+        ItemsChanged?.Invoke();
         return new ItemStack(existing.Info, taken);
+    }
+
+    public List<Vector2I> GetLooseItemTiles()
+    {
+        List<Vector2I> result = new List<Vector2I>();
+
+        foreach (Vector2I tile in _items.Keys)
+        {
+            if (!IsInStockpile(tile))
+            {
+                result.Add(tile);
+            }
+        }
+        return result;
+    }
+    
+    public bool IsInStockpile(Vector2I tile)
+    {
+        foreach (Stockpile stockpile in Stockpiles)
+        {
+            if (stockpile.Contains(tile))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    public void DropNearby(ItemStack stack, Vector2I center)
+    {
+        for (int radius = 0; radius < Math.Max(Width, Height); radius++)
+        {
+            for (int y = center.Y - radius; y <= center.Y + radius; y++)
+            {
+                for (int x = center.X - radius; x <= center.X + radius; x++)
+                {
+                    Vector2I tile = new Vector2I(x, y);
+                    if (InBounds(tile) && AddItem(stack.Info, stack.Count, tile))
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    
+    public bool InBounds(Vector2I tile)
+    {
+        return tile.X >= 0 && tile.Y >= 0 && tile.X < Width && tile.Y < Height;
     }
     
     public Vector2I? FindStockpileTile(ItemInfo info)
