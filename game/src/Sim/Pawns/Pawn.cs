@@ -2,6 +2,8 @@ using System;
 using Godot;
 using System.Collections.Generic;
 using Remoria.Sim.Items;
+using Remoria.Sim.Jobs;
+using Remoria.Sim.Pathfinding;
 
 namespace Remoria.Sim.Pawns;
 
@@ -21,8 +23,9 @@ public class Pawn
     public Vector2I Tile { get; private set; }
     public Vector2I PreviousTile { get; private set; }
     
+    public Job CurrentJob { get; set; }
+    
     public ItemStack Carrying { get; set; }
-    public Vector2I? HaulTarget { get; set; }
 
     private readonly Queue<Vector2I> _path = new Queue<Vector2I>();
     
@@ -45,6 +48,51 @@ public class Pawn
             _path.Enqueue(tile);
         }
         
+    }
+
+    public bool WalkTo(Vector2I tile, Pathfinder pathfinder)
+    {
+        List<Vector2I> path = pathfinder.FindPath(Tile, tile);
+        if (path.Count == 0)
+        {
+            return false;
+        }
+        
+        SetPath(path);
+        return true;
+    }
+
+    public bool PickUp(World world, Vector2I tile)
+    {
+        if (Carrying != null)
+        {
+            return false;
+        }
+
+        ItemStack item = world.GetItem(tile);
+        if (item == null)
+        {
+            return false;
+        }
+
+        Carrying = world.TakeItem(tile, item.Count);
+        return true;
+    }
+    
+    public bool Drop(World world, Vector2I tile)
+    {
+        if (Carrying == null)
+        {
+            return false;
+        }
+
+        if (!world.AddItem(Carrying.Info, Carrying.Count, tile))
+        {
+            return false;
+        }
+
+        Carrying = null;
+        return true;
     }
 
     public void Update(float delta, World world)
