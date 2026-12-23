@@ -19,6 +19,7 @@ public partial class Main : Node2D
     private ItemRenderer _itemRenderer;
     private PawnRenderer _pawnRenderer;
     private ZoneRenderer _zoneRenderer;
+    private HarvestMarkRenderer _harvestMarkRenderer;
 
     private JobSystem _jobSystem;
 
@@ -71,6 +72,9 @@ public partial class Main : Node2D
         _zoneRenderer = GetNode<ZoneRenderer>("ZoneLayer");
         _zoneRenderer.Render(_world);
 
+        _harvestMarkRenderer = GetNode<HarvestMarkRenderer>("HarvestMarkLayer");
+        _harvestMarkRenderer.Render(_world);
+
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
         
@@ -91,6 +95,11 @@ public partial class Main : Node2D
         _world.StructuresChanged += () =>
         {
             _structureRenderer.Render(_world);
+        };
+
+        _world.HarvestMarksChanged += () =>
+        {
+            _harvestMarkRenderer.Render(_world);
         };
 
         _world.ItemsChanged += () =>
