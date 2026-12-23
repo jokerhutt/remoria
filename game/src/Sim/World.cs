@@ -20,6 +20,7 @@ public class World
 
     public event Action ItemsChanged;
     public event Action StructuresChanged;
+    public event Action HarvestMarksChanged;
     
     public World(int width, int height)
     {
@@ -183,6 +184,11 @@ public class World
         return tile.X >= 0 && tile.Y >= 0 && tile.X < Width && tile.Y < Height;
     }
     
+    public bool IsMarkedForHarvest(Vector2I tile)
+    {
+        return _harvestMarks.Contains(tile);
+    }
+    
     public Vector2I? FindStockpileTile(ItemInfo info)
     {
         foreach (Stockpile stockpile in Stockpiles)
@@ -241,12 +247,14 @@ public class World
         if (structure != null && structure.Info.Kind == StructureKind.Plant)
         {
             _harvestMarks.Add(tile);
+            HarvestMarksChanged?.Invoke();
         }
     }
 
     public void UnmarkHarvest(Vector2I tile)
     {
         _harvestMarks.Remove(tile);
+        HarvestMarksChanged?.Invoke();
     }
 
     public IEnumerable<Vector2I> GetHarvestMarks()

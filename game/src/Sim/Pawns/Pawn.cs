@@ -17,7 +17,7 @@ public class Pawn
     
     public string Name { get;  }
 
-    public float Speed { get; set; } = 2.0f;
+    public float Speed { get; set; } = 4.0f;
     
     public Direction Facing { get; private set; }
     public Vector2I Tile { get; private set; }
@@ -85,7 +85,13 @@ public class Pawn
     public void StartWork(float seconds)
     {
         _workRemaining = seconds;
-    } 
+    }
+
+    public void Interrupt()
+    {
+        _path.Clear();
+        _workRemaining = 0f;
+    }
     
     public bool Drop(World world, Vector2I tile)
     {
