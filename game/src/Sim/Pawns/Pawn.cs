@@ -23,6 +23,9 @@ public class Pawn
     public Vector2I Tile { get; private set; }
     public Vector2I PreviousTile { get; private set; }
     
+    private float _workRemaining;
+    public bool IsWorking => _workRemaining > 0f;
+    
     public Job CurrentJob { get; set; }
     
     public ItemStack Carrying { get; set; }
@@ -79,6 +82,11 @@ public class Pawn
         return true;
     }
     
+    public void StartWork(float seconds)
+    {
+        _workRemaining = seconds;
+    } 
+    
     public bool Drop(World world, Vector2I tile)
     {
         if (Carrying == null)
@@ -101,6 +109,13 @@ public class Pawn
 
     public void Update(float delta, World world)
     {
+        
+        if (_workRemaining > 0f)
+        {
+            _workRemaining -= delta;
+            return;
+        }
+        
         if (_stepDuration == 0f)
         {
             if (!StartNextStep(world))

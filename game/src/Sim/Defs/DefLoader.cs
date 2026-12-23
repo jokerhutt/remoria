@@ -19,8 +19,8 @@ public class DefLoader
     {
         List<string> errors = new List<string>();
 
-        LoadStructures(errors);
         LoadItems(errors);
+        LoadStructures(errors);
 
         if (errors.Count > 0)
         {
@@ -97,7 +97,19 @@ public class DefLoader
 
             Vector2I size = new Vector2I(json.Size[0], json.Size[1]);
             Vector2I sprite = new Vector2I(json.Sprite[0], json.Sprite[1]);
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite));
+            
+            HarvestInfo harvest = null;
+            if (json.Harvest != null)
+            {
+                if (!ItemInfo.TryGet(json.Harvest.Yield, out ItemInfo yield))
+                {
+                    errors.Add($"{id}: harvest yield \"{json.Harvest.Yield}\" is not an item");
+                    continue;
+                }
+                harvest = new HarvestInfo(json.Harvest.Time, yield, json.Harvest.Amount);
+            }
+            
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest));
         }
         
     }
