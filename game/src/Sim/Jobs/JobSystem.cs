@@ -3,6 +3,7 @@ using Godot;
 using Remoria.Sim.Items;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Structures;
 
 namespace Remoria.Sim.Jobs;
 
@@ -22,6 +23,7 @@ public class JobSystem
     public void Update()
     {
         CreateHaulJobs();
+        CreateHarvestJobs();
 
         foreach (Pawn pawn in _world.Pawns) 
         {
@@ -48,6 +50,31 @@ public class JobSystem
                 _jobs.Add(new HaulJob(tile, target.Value));
             }
         }
+    }
+
+
+    private void CreateHarvestJobs()
+    {
+        foreach (Vector2I tile in _world.GetHarvestMarks()) 
+        {
+            if (HasHarvestJobFor(tile))
+            {
+                continue;
+            } 
+            _jobs.Add(new HarvestJob(tile));
+        }
+    }
+
+    private bool HasHarvestJobFor(Vector2I tile)
+    {
+        foreach (Job job in _jobs)
+        {
+            if (job is HarvestJob harvest && harvest.TargetTile == tile)
+            {
+                return true;
+            }
+        }
+        return false;
     }
     
     private void UpdatePawn(Pawn pawn)

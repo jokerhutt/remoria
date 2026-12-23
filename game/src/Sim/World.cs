@@ -15,9 +15,11 @@ public class World
     private readonly Structure[] _structures;
     private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
     public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
+    private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     public event Action ItemsChanged;
+    public event Action StructuresChanged;
     
     public World(int width, int height)
     {
@@ -201,6 +203,13 @@ public class World
     public void PlaceStructure(StructureInfo info, Vector2I tile)
     {
         _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
+        StructuresChanged?.Invoke();
+    }
+    
+    public void RemoveStructure(Vector2I tile)
+    {
+        _structures[tile.Y * Width + tile.X] = null;
+        StructuresChanged?.Invoke();
     }
     
     public Dictionary<ItemInfo, int> GetStockpileTotals()
@@ -223,6 +232,26 @@ public class World
         }
 
         return totals;
+    }
+    
+    
+    public void MarkForHarvest(Vector2I tile)
+    {
+        Structure structure = GetStructure(tile);
+        if (structure != null && structure.Info.Kind == StructureKind.Plant)
+        {
+            _harvestMarks.Add(tile);
+        }
+    }
+
+    public void UnmarkHarvest(Vector2I tile)
+    {
+        _harvestMarks.Remove(tile);
+    }
+
+    public IEnumerable<Vector2I> GetHarvestMarks()
+    {
+        return _harvestMarks;
     }
     
 }

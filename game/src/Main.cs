@@ -54,11 +54,20 @@ public partial class Main : Node2D
             _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
         }
 
+        for (int i = 12; i < 16; i++)
+        {
+            _world.PlaceStructure(StructureInfo.Get("tree"), new Vector2I(i, 16));
+            _world.MarkForHarvest(new Vector2I(i, 16));
+        }
+        
+
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
         _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(5, 14));
         _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(7, 14));
         _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(4, 14));
+        _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
+
         
         _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
         
@@ -89,6 +98,11 @@ public partial class Main : Node2D
 
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
+
+        _world.StructuresChanged += () =>
+        {
+            _structureRenderer.Render(_world);
+        };
 
         _world.ItemsChanged += () =>
         {

@@ -11,11 +11,12 @@ public class StructureInfo
     public Vector2I Size;
     public int MaxHp;
     public Vector2I Sprite { get; }
+    public HarvestInfo Harvest { get; }
     
     // public RoomTypeInfo Room { get; internal set; }
     public bool isCore { get; internal set; }
 
-    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite)
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest)
     {
         Id = id;
         Kind = kind;
@@ -23,6 +24,7 @@ public class StructureInfo
         Size = size;
         Sprite = sprite;
         MaxHp = maxHp;
+        Harvest = harvest;
     }
     
     private static readonly Dictionary<string, StructureInfo> ById = new Dictionary<string, StructureInfo>();

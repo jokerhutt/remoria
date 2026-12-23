@@ -8,5 +8,6 @@ internal class StructureJson
     public int MaxHp { get; set; }
     
     public int[] Sprite { get; set; }
+    public HarvestJson Harvest { get; set; }
     
 }
