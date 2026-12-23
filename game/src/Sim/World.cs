@@ -183,6 +183,11 @@ public class World
         return tile.X >= 0 && tile.Y >= 0 && tile.X < Width && tile.Y < Height;
     }
     
+    public bool IsMarkedForHarvest(Vector2I tile)
+    {
+        return _harvestMarks.Contains(tile);
+    }
+    
     public Vector2I? FindStockpileTile(ItemInfo info)
     {
         foreach (Stockpile stockpile in Stockpiles)

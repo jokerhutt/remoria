@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=23 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
 [ext_resource type="Script" uid="uid://cki1c0rhskeo7" path="res://src/View/ZoneRenderer.cs" id="8_choun"]
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
+[ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
+[ext_resource type="Texture2D" uid="uid://by5hg4v0jtt2i" path="res://assets/tiles/ui.png" id="12_trceg"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -36,6 +38,18 @@ texture = ExtResource("6_85g3d")
 [sub_resource type="TileSet" id="TileSet_eb6dy"]
 sources/0 = SubResource("TileSetAtlasSource_ya4ey")
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_trceg"]
+atlas = ExtResource("12_trceg")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jkv2x"]
+atlas = ExtResource("12_trceg")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8y0u"]
+atlas = ExtResource("12_trceg")
+region = Rect2(0, 0, 16, 16)
+
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
 
@@ -47,6 +61,8 @@ script = ExtResource("2_jyhfs")
 [node name="StructureLayer" type="TileMapLayer" parent="."]
 tile_set = SubResource("TileSet_tipki")
 script = ExtResource("5_o6xl0")
+
+[node name="HarvestMarkLayer" type="Node2D" parent="."]
 
 [node name="ItemLayer" type="TileMapLayer" parent="."]
 tile_set = SubResource("TileSet_eb6dy")
@@ -68,3 +84,35 @@ script = ExtResource("1_jyhfs")
 offset_right = 40.0
 offset_bottom = 23.0
 script = ExtResource("11_ya4ey")
+
+[node name="OrderBar" type="HBoxContainer" parent="CanvasLayer"]
+custom_minimum_size = Vector2(0, 32)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_right = 40.0
+grow_vertical = 0
+
+[node name="SelectButton" type="Button" parent="CanvasLayer/OrderBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+icon = SubResource("AtlasTexture_trceg")
+expand_icon = true
+
+[node name="CancelButton" type="Button" parent="CanvasLayer/OrderBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+icon = SubResource("AtlasTexture_jkv2x")
+expand_icon = true
+
+[node name="ChopButton" type="Button" parent="CanvasLayer/OrderBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Chop Trees"
+icon = SubResource("AtlasTexture_a8y0u")
+expand_icon = true
+
+[node name="ToolController" type="Node2D" parent="."]
+script = ExtResource("12_eb6dy")

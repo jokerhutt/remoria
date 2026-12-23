@@ -1,6 +1,4 @@
 using Godot;
-using System;
-using System.Collections.Generic;
 using Remoria.Sim;
 using Remoria.Sim.Defs;
 using Remoria.Sim.Items;
@@ -10,6 +8,7 @@ using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 using Remoria.View;
+using Remoria.View.Orders;
 
 public partial class Main : Node2D
 {
@@ -23,9 +22,9 @@ public partial class Main : Node2D
 
     private JobSystem _jobSystem;
 
-    private ResourceListUI _resourceList;
+    private ToolController _toolController;
 
-    private float _stepTimer;
+    private ResourceListUI _resourceList;
 
     public override void _Process(double delta)
     {
@@ -45,31 +44,7 @@ public partial class Main : Node2D
         // Init World
         _world = new World(20, 20);
 
-        // Initial Spawn
-        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
-        _world.SpawnPawn(new Vector2I(_world.Width / 2, (_world.Height / 2) + 1));
-        
-        for (int i = 12; i < 16; i++)
-        {
-            _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
-        }
-
-        for (int i = 12; i < 16; i++)
-        {
-            _world.PlaceStructure(StructureInfo.Get("tree"), new Vector2I(i, 16));
-            _world.MarkForHarvest(new Vector2I(i, 16));
-        }
-        
-
-        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(8, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(5, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(7, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 5, new Vector2I(4, 14));
-        _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
-
-        
-        _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
+        SpawnInitialEntities();
         
         // Init Pathfinder
         _pathfinder = new Pathfinder(_world);
@@ -98,6 +73,20 @@ public partial class Main : Node2D
 
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
+        
+        // Init Tool Controller
+
+        _toolController = GetNode<ToolController>("ToolController");
+        _toolController.Init(_world, _pathfinder, _terrain);
+        
+        Button selectButton = GetNode<Button>("CanvasLayer/OrderBar/SelectButton");
+        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, _pathfinder));
+
+        Button chopButton = GetNode<Button>("CanvasLayer/OrderBar/ChopButton");
+        chopButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Chop));
+
+        Button cancelButton = GetNode<Button>("CanvasLayer/OrderBar/CancelButton");
+        cancelButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Cancel));
 
         _world.StructuresChanged += () =>
         {
@@ -111,21 +100,28 @@ public partial class Main : Node2D
         };
 
     }
-    
-    public override void _UnhandledInput(InputEvent inputEvent)
+
+    public void SpawnInitialEntities()
     {
-        if (inputEvent is InputEventMouseButton mouseButton
-            && mouseButton.Pressed
-            && mouseButton.ButtonIndex == MouseButton.Left)
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
+        _world.SpawnPawn(new Vector2I(_world.Width / 2, (_world.Height / 2) + 1));
+        
+        for (int i = 12; i < 16; i++)
         {
-            Vector2I target = _terrain.LocalToMap(_terrain.GetLocalMousePosition());
-            Pawn pawn = _world.Pawns[0];
-
-            List<Vector2I> path = _pathfinder.FindPath(pawn.Tile, target);
-            GD.Print($"from {pawn.Tile} to {target}: {string.Join(" ", path)}");
-
-            pawn.SetPath(path);
+            _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
         }
+
+        for (int i = 12; i < 16; i++)
+        {
+            _world.PlaceStructure(StructureInfo.Get("tree"), new Vector2I(i, 16));
+        }
+        
+
+        _world.AddItem(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
+        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
+        _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
+
+        _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
     }
     
 }

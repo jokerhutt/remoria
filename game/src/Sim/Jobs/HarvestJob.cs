@@ -27,6 +27,14 @@ public class HarvestJob : Job
 
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
     {
+
+        if (!world.IsMarkedForHarvest(TargetTile))
+        {
+           pawn.Interrupt();
+           IsDone = true;
+           return;
+        }
+        
         if (pawn.IsMoving || pawn.IsWorking)
         {
             return;
