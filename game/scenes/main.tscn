@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=27 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -14,6 +14,9 @@
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
 [ext_resource type="Texture2D" uid="uid://by5hg4v0jtt2i" path="res://assets/tiles/ui.png" id="12_trceg"]
+[ext_resource type="Script" uid="uid://cwrksyd8bq7xo" path="res://src/View/UI/SettingsMenu.cs" id="15_jbj1t"]
+[ext_resource type="FontFile" uid="uid://gjk4bi1no5vd" path="res://assets/fonts/RVSTICA.ttf" id="15_jkv2x"]
+[ext_resource type="AudioStream" uid="uid://cbpobkny8cexy" path="res://assets/audio/music/village_theme.ogg" id="17_muem4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -82,6 +85,9 @@ script = ExtResource("3_tbgi4")
 [node name="Pawns" type="Node2D" parent="."]
 script = ExtResource("1_jyhfs")
 
+[node name="ToolController" type="Node2D" parent="."]
+script = ExtResource("12_eb6dy")
+
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="ResourceList" type="Label" parent="CanvasLayer"]
@@ -118,5 +124,75 @@ tooltip_text = "Chop Trees"
 icon = SubResource("AtlasTexture_a8y0u")
 expand_icon = true
 
-[node name="ToolController" type="Node2D" parent="."]
-script = ExtResource("12_eb6dy")
+[node name="SettingsButton" type="Button" parent="CanvasLayer"]
+custom_minimum_size = Vector2(0, 32)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -70.0
+offset_bottom = 31.0
+grow_horizontal = 0
+text = "Settings"
+
+[node name="SettingsMenu" type="Control" parent="CanvasLayer"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_jbj1t")
+
+[node name="Dim" type="ColorRect" parent="CanvasLayer/SettingsMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5882353)
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer/SettingsMenu"]
+custom_minimum_size = Vector2(1000, 400)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -23.5
+offset_right = 20.0
+offset_bottom = 23.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/SettingsMenu/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="CanvasLayer/SettingsMenu/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("15_jkv2x")
+theme_override_font_sizes/font_size = 128
+text = "Remoria"
+horizontal_alignment = 1
+
+[node name="AudioToggle" type="Button" parent="CanvasLayer/SettingsMenu/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Audio: On"
+
+[node name="CloseButton" type="Button" parent="CanvasLayer/SettingsMenu/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Resume"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("17_muem4")
+volume_db = -8.587
+autoplay = true

@@ -9,6 +9,7 @@ using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 using Remoria.View;
 using Remoria.View.Orders;
+using Remoria.View.UI;
 
 public partial class Main : Node2D
 {
@@ -91,7 +92,13 @@ public partial class Main : Node2D
 
         Button cancelButton = GetNode<Button>("CanvasLayer/OrderBar/CancelButton");
         cancelButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Cancel));
+        
+        // Settings UI
+        SettingsMenu settingsMenu = GetNode<SettingsMenu>("CanvasLayer/SettingsMenu");
+        Button settingsButton = GetNode<Button>("CanvasLayer/SettingsButton");
+        settingsButton.Pressed += settingsMenu.Open;
 
+        // Event Handleres
         _world.StructuresChanged += () =>
         {
             _structureRenderer.Render(_world);
@@ -125,7 +132,6 @@ public partial class Main : Node2D
             _world.PlaceStructure(StructureInfo.Get("tree"), new Vector2I(i, 16));
         }
         
-
         _world.AddItem(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
         _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
         _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
