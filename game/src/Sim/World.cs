@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
@@ -18,9 +19,12 @@ public class World
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
+    private readonly Dictionary<Vector2I, Blueprint> _blueprints = new Dictionary<Vector2I, Blueprint>();
+
     public event Action ItemsChanged;
-    public event Action StructuresChanged;
+    public event Action<Vector2I> StructuresChanged;
     public event Action HarvestMarksChanged;
+    public event Action BlueprintsChanged;
     
     public World(int width, int height)
     {
@@ -209,13 +213,13 @@ public class World
     public void PlaceStructure(StructureInfo info, Vector2I tile)
     {
         _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
-        StructuresChanged?.Invoke();
+        StructuresChanged?.Invoke(tile);
     }
     
     public void RemoveStructure(Vector2I tile)
     {
         _structures[tile.Y * Width + tile.X] = null;
-        StructuresChanged?.Invoke();
+        StructuresChanged?.Invoke(tile);
     }
     
     public Dictionary<ItemInfo, int> GetStockpileTotals()
@@ -261,5 +265,47 @@ public class World
     {
         return _harvestMarks;
     }
+
+    public void PlaceBlueprint(StructureInfo info, Vector2I tile)
+    {
+        if (GetStructure(tile) != null || _blueprints.ContainsKey(tile))
+        {
+            return;
+        }
+
+        _blueprints[tile] = new Blueprint(info, tile);
+        BlueprintsChanged?.Invoke();
+    }
+
+    public Blueprint GetBlueprint(Vector2I tile)
+    {
+        _blueprints.TryGetValue(tile, out Blueprint blueprint);
+        return blueprint;
+    }
+
+    public void RemoveBlueprint(Vector2I tile)
+    {
+        if (_blueprints.Remove(tile))
+        {
+            BlueprintsChanged?.Invoke();
+        }
+    }
+    
+    public IEnumerable<Blueprint> GetBlueprints()
+    {
+        return _blueprints.Values;
+    }
+
+    public void CompleteBlueprint(Vector2I tile)
+    {
+        Blueprint blueprint = GetBlueprint(tile);
+        if (blueprint == null)
+        {
+            return;
+        }
+        RemoveBlueprint(tile);
+        PlaceStructure(blueprint.Info, tile);
+    }
+    
     
 }

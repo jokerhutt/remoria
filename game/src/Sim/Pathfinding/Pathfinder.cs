@@ -11,6 +11,7 @@ public class Pathfinder
     public Pathfinder(World world)
     {
         _world = world;
+        _world.StructuresChanged += RefreshTile;
 
         _grid.Region = new Rect2I(0, 0, world.Width, world.Height);
         _grid.CellSize = Vector2.One;
