@@ -5,6 +5,7 @@ using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Orders;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 
@@ -20,6 +21,7 @@ public class World
     public StructureGrid Structures { get; }
     public BlueprintGrid Blueprints { get; }
     public DesignationGrid Designations { get; }
+    public RoomGrid Rooms { get; }
     
     // Services
     
@@ -39,6 +41,7 @@ public class World
         Structures = new StructureGrid(Width, Height);
         Blueprints = new BlueprintGrid();
         Designations = new DesignationGrid(Structures);
+        Rooms = new RoomGrid();
         
         // services
         StorageService = new StorageService(Items);
