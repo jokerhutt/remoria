@@ -17,6 +17,7 @@ public class DeliverJob : Job
 {
     
     public Vector2I BlueprintTile { get; }
+    public override Vector2I Target => BlueprintTile;
     public ItemInfo Item { get; }
     private readonly Vector2I _sourceTile;
     private DeliverStep _step = DeliverStep.GoToItem;
@@ -38,19 +39,15 @@ public class DeliverJob : Job
         Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
         if (blueprint == null)
         {
-            DropCarried(pawn, world);   // ! blueprint cancelled or finished
+            pawn.DropAll(world);   // ! blueprint cancelled or finished
             IsDone = true;
             return;
         }
 
         if (_step == DeliverStep.GoToItem)
         {
-            if (pawn.Tile != _sourceTile)
+            if (!GoTo(pawn, _sourceTile, world, pathfinder))
             {
-                if (!pawn.WalkTo(_sourceTile, pathfinder))
-                {
-                    IsDone = true;   // ! can't reach the pile
-                }
                 return;
             }
 
@@ -64,30 +61,16 @@ public class DeliverJob : Job
         }
         else if (_step == DeliverStep.GoToBlueprint)
         {
-            if (pawn.Tile != BlueprintTile)
+            if (!GoTo(pawn, BlueprintTile, world, pathfinder))
             {
-                if (!pawn.WalkTo(BlueprintTile, pathfinder))
-                {
-                    DropCarried(pawn, world);   // ! can't reach blueprint
-                    IsDone = true;
-                }
                 return;
             }
 
             int left = world.Blueprints.Deliver(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count);
             pawn.Carrying.Count = left;
-            DropCarried(pawn, world);   // drops leftovers, if any
+            pawn.DropAll(world);   // drops leftovers, if any
             IsDone = true;
         }
-    }
-    
-    private static void DropCarried(Pawn pawn, World world)
-    {
-        if (pawn.Carrying != null && pawn.Carrying.Count > 0)
-        {
-            world.DropNearby(pawn.Carrying, pawn.Tile);
-        }
-        pawn.Carrying = null;
     }
 
 }

@@ -14,6 +14,7 @@ public class HaulJob : Job
 {
     
     public Vector2I ItemTile { get; }
+    public override Vector2I Target => ItemTile;
     public Vector2I TargetTile { get; private set; }
 
     private HaulStep _step = HaulStep.GoToItem;
@@ -33,61 +34,42 @@ public class HaulJob : Job
 
         if (_step == HaulStep.GoToItem)
         {
-            if (IsPawnOnItem(pawn))
+            if (!GoTo(pawn, ItemTile, world, pathfinder))
             {
-                if (!pawn.PickUp(world, ItemTile))
-                {
-                    IsDone = true; // ! item gone -> nothing to haul
-                    return;
-                }
-                _step = HaulStep.GoToTarget; // go to target
+                return;
             }
-            else if (!pawn.WalkTo(ItemTile, pathfinder))
+            
+            if (!pawn.PickUp(world, ItemTile))
             {
-                IsDone = true; // ! can't reach item
+                IsDone = true;   // item gone
+                return;
             }
+            _step = HaulStep.GoToTarget;
         }
         else if (_step == HaulStep.GoToTarget)
         {
-            if (pawn.Tile != TargetTile)
+            if (!GoTo(pawn, TargetTile, world, pathfinder))
             {
-                if (!pawn.WalkTo(TargetTile, pathfinder))
-                {
-                    pawn.Drop(world, pawn.Tile); // ! can't reach stockpile
-                    pawn.Carrying = null;
-                    IsDone = true;
-                }
+                return;
+            }
+            
+            if (pawn.Drop(world, TargetTile))
+            {
+                IsDone = true;
+                return;
+            }
+
+            // some is left over: find the next stockpile tile with room
+            Vector2I? next = world.StorageService.FindStockpileTile(pawn.Carrying.Info);
+            if (next != null)
+            {
+                TargetTile = next.Value;   // walks there next frame
             }
             else
             {
-                if (pawn.Drop(world, TargetTile))
-                {
-                    IsDone = true;   // everything dropped
-                    return;
-                }
-
-                // some is left over: find the next stockpile tile with room
-                Vector2I? next = world.StorageService.FindStockpileTile(pawn.Carrying.Info);
-                if (next != null)
-                {
-                    TargetTile = next.Value;   // walks there next frame
-                }
-                else
-                {
-                    world.DropNearby(pawn.Carrying, pawn.Tile);   // stockpiles full
-                    pawn.Carrying = null;
-                    IsDone = true;
-                }
+                Fail(pawn, world);
             }
             
         }
-        
-        
     }
-
-    private bool IsPawnOnItem(Pawn pawn)
-    {
-        return pawn.Tile == ItemTile;
-    }
-
 }

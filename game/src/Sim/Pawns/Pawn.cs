@@ -116,6 +116,15 @@ public class Pawn
         return false;
 
     }
+    
+    public void DropAll(World world)
+    {
+        if (Carrying != null && Carrying.Count > 0)
+        {
+            world.DropNearby(Carrying, Tile);
+        }
+        Carrying = null;
+    } 
 
     public bool PickUp(World world, Vector2I tile, int max)
     {

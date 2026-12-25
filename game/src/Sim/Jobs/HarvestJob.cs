@@ -16,9 +16,8 @@ public class HarvestJob : Job
 {
     
     public Vector2I TargetTile { get;  }
-    private Vector2I? _standTile;
+    public override Vector2I Target => TargetTile;
     private HarvestStep _step = HarvestStep.GoToTarget;
-    public HarvestInfo Harvest { get; }
 
     public HarvestJob(Vector2I targetTile)
     {
@@ -30,8 +29,7 @@ public class HarvestJob : Job
 
         if (!world.Designations.IsMarkedForHarvest(TargetTile))
         {
-           pawn.Interrupt();
-           IsDone = true;
+            Fail(pawn, world);
            return;
         }
         
@@ -50,20 +48,8 @@ public class HarvestJob : Job
 
         if (_step == HarvestStep.GoToTarget)
         {
-            _standTile ??= world.FindStandTile(TargetTile);
-
-            if (_standTile == null)
+            if (!GoNextTo(pawn, TargetTile, world, pathfinder))
             {
-                IsDone = true;
-                return;
-            }
-
-            if (pawn.Tile != _standTile.Value)
-            {
-                if (!pawn.WalkTo(_standTile.Value, pathfinder))
-                {
-                    IsDone = true;
-                }
                 return;
             }
 
@@ -75,7 +61,6 @@ public class HarvestJob : Job
         {
             HarvestInfo harvest = target.Info.Harvest;
             world.Structures.Remove(TargetTile);
-            pathfinder.RefreshTile(TargetTile);
             world.Designations.UnmarkHarvest(TargetTile);
             world.DropNearby(new ItemStack(harvest.Yield, harvest.Amount), TargetTile);
             IsDone = true;

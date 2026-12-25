@@ -15,7 +15,7 @@ public class ConstructJob : Job
 {
 
     public Vector2I BlueprintTile { get; }
-    private Vector2I? _standTile;
+    public override Vector2I Target => BlueprintTile;
     private ConstructStep _step = ConstructStep.GoToSite;
 
 
@@ -29,8 +29,7 @@ public class ConstructJob : Job
         Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
         if (blueprint == null)
         {
-            pawn.Interrupt();   // ! blueprint cancelled
-            IsDone = true;
+            Fail(pawn, world);
             return;
         }
 
@@ -41,20 +40,8 @@ public class ConstructJob : Job
 
         if (_step == ConstructStep.GoToSite)
         {
-            _standTile ??= world.FindStandTile(BlueprintTile);
-
-            if (_standTile == null)
+            if (!GoNextTo(pawn, BlueprintTile, world, pathfinder))
             {
-                IsDone = true;   // ! no free tile next to it
-                return;
-            }
-
-            if (pawn.Tile != _standTile.Value)
-            {
-                if (!pawn.WalkTo(_standTile.Value, pathfinder))
-                {
-                    IsDone = true;   // ! can't reach it
-                }
                 return;
             }
 

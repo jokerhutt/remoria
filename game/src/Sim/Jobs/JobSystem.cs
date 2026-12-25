@@ -35,12 +35,24 @@ public class JobSystem
         
     }
     
+    private bool HasJobFor<T>(Vector2I tile) where T : Job
+    {
+        foreach (Job job in _jobs)
+        {
+            if (job is T && job.Target == tile)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    
     // One haul job per loose item outside a stockpile.
     private void CreateHaulJobs()
     {
         foreach (Vector2I tile in _world.StorageService.GetLooseItemTiles())
         {
-            if (HasHaulJobFor(tile))
+            if (HasJobFor<HaulJob>(tile))
             {
                 continue;
             }
@@ -59,24 +71,12 @@ public class JobSystem
     {
         foreach (Blueprint blueprint in _world.Blueprints.GetAll())
         {
-            if (!blueprint.HasAllMaterials || HasConstructJobFor(blueprint.Tile))
+            if (!blueprint.HasAllMaterials || HasJobFor<ConstructJob>(blueprint.Tile))
             {
                 continue;
             }
             _jobs.Add(new ConstructJob(blueprint.Tile));
         }
-    }
-    
-    private bool HasConstructJobFor(Vector2I tile)
-    {
-        foreach (Job job in _jobs)
-        {
-            if (job is ConstructJob construct && construct.BlueprintTile == tile)
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
 
@@ -84,7 +84,7 @@ public class JobSystem
     {
         foreach (Vector2I tile in _world.Designations.GetHarvestMarks()) 
         {
-            if (HasHarvestJobFor(tile))
+            if (HasJobFor<HarvestJob>(tile))
             {
                 continue;
             } 
@@ -96,7 +96,7 @@ public class JobSystem
     {
         foreach (Blueprint blueprint in _world.Blueprints.GetAll()) 
         {
-            if (HasDeliverJobFor(blueprint.Tile))
+            if (HasJobFor<DeliverJob>(blueprint.Tile))
             {
                 continue;
             }
@@ -118,30 +118,6 @@ public class JobSystem
             }
             
         }
-    }
-    
-    private bool HasDeliverJobFor(Vector2I tile)
-    {
-        foreach (Job job in _jobs)
-        {
-            if (job is DeliverJob deliver && deliver.BlueprintTile == tile)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private bool HasHarvestJobFor(Vector2I tile)
-    {
-        foreach (Job job in _jobs)
-        {
-            if (job is HarvestJob harvest && harvest.TargetTile == tile)
-            {
-                return true;
-            }
-        }
-        return false;
     }
     
     private void UpdatePawn(Pawn pawn)
@@ -176,18 +152,6 @@ public class JobSystem
             }
         }
         return null;
-    }
-
-    private bool HasHaulJobFor(Vector2I itemTile)
-    {
-        foreach (Job job in _jobs)
-        {
-            if (job is HaulJob haul && haul.ItemTile == itemTile)
-            {
-                return true;
-            }
-        }
-        return false;
     }
     
 }
