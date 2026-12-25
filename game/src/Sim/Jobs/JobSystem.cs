@@ -108,10 +108,9 @@ public class JobSystem
                     continue;
                 }
 
-                Vector2I? source = _world.Items.Find(item);
-                if (source != null)
+                if (_world.Items.Find(item) != null)
                 {
-                    _jobs.Add(new DeliverJob(blueprint.Tile, item, source.Value));
+                    _jobs.Add(new DeliverJob(blueprint.Tile, item));
                     break;
                 }
 

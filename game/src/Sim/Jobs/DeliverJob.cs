@@ -19,14 +19,13 @@ public class DeliverJob : Job
     public Vector2I BlueprintTile { get; }
     public override Vector2I Target => BlueprintTile;
     public ItemInfo Item { get; }
-    private readonly Vector2I _sourceTile;
+    private Vector2I? _sourceTile;
     private DeliverStep _step = DeliverStep.GoToItem;
 
-    public DeliverJob(Vector2I blueprintTile, ItemInfo item, Vector2I sourceTile)
+    public DeliverJob(Vector2I blueprintTile, ItemInfo item)
     {
         BlueprintTile = blueprintTile;
         Item = item;
-        _sourceTile = sourceTile;
     }
 
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
@@ -46,15 +45,26 @@ public class DeliverJob : Job
 
         if (_step == DeliverStep.GoToItem)
         {
-            if (!GoTo(pawn, _sourceTile, world, pathfinder))
+            ItemStack pile = _sourceTile == null ? null : world.Items.Get(_sourceTile.Value);
+            
+            if (pile == null || pile.Info != Item)
+            {
+                _sourceTile = world.Items.Find(Item);
+                if (_sourceTile == null)
+                {
+                    Fail(pawn, world);   // no wood anywhere
+                    return;
+                }
+            }
+            
+            if (!GoTo(pawn, _sourceTile.Value, world, pathfinder))
             {
                 return;
             }
 
-            ItemStack pile = world.Items.Get(_sourceTile);
-            if (pile == null || pile.Info != Item || !pawn.PickUp(world, _sourceTile, blueprint.Needed(Item)))
+            if (!pawn.PickUp(world, _sourceTile.Value, blueprint.Needed(Item)))
             {
-                IsDone = true;   // ! pile gone or changed
+                Fail(pawn, world);
                 return;
             }
             _step = DeliverStep.GoToBlueprint;
