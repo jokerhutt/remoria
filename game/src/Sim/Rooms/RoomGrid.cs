@@ -22,15 +22,16 @@ public class RoomGrid
     {
         _rooms.Add(room);
 
-        for (int y = room.Area.Position.Y; y < room.Area.End.Y; y++)
+        Rect2I bounds = room.Area.Bounds;
+        for (int y = bounds.Position.Y; y < bounds.End.Y; y++)
         {
-            for (int x = room.Area.Position.X; x < room.Area.End.X; x++)
+            for (int x = bounds.Position.X; x < bounds.End.X; x++)
             {
                 _byTile[new Vector2I(x, y)] = room;
             }
         }
         Changed?.Invoke();
-        
     }
+
 
 }

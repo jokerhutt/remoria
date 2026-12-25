@@ -69,6 +69,33 @@ public class World
             Blueprints.Place(info, tile);
         }
     }
+
+    public void ConstructRoom(RoomPlan plan, StructureInfo wall, StructureInfo door)
+    {
+        Rooms.Add(new Room(plan.Type, plan.Area));
+
+        Rect2I bounds = plan.Area.Bounds;
+        for (int y = bounds.Position.Y; y < bounds.End.Y; y++)
+        {
+            for (int x = bounds.Position.X; x < bounds.End.X; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+
+                if (plan.Doors.Contains(tile))
+                {
+                    PlaceBlueprint(door, tile);
+                }
+                else if (plan.Area.IsWall(tile))
+                {
+                    PlaceBlueprint(wall, tile);
+                }
+                else if (plan.Furniture.TryGetValue(tile, out StructureInfo furniture))
+                {
+                    PlaceBlueprint(furniture, tile);
+                }
+            }
+        }
+    }
     
     public void CompleteBlueprint(Vector2I tile)
     {

@@ -5,6 +5,7 @@ using Remoria.Sim.Items;
 using Remoria.Sim.Jobs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 using Remoria.View;
@@ -138,12 +139,17 @@ public partial class Main : Node2D
         
         _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
         _world.Items.Add(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
-        _world.Items.Add(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
-        _world.Items.Add(ItemInfo.Get("stone"), 20, new Vector2I(2, 14));
+        _world.Items.Add(ItemInfo.Get("wood"), 40, new Vector2I(3, 14));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 14));
         
-        _world.PlaceBlueprint(StructureInfo.Get("stone_wall"), new Vector2I(8, 8));
-
         _world.StorageService.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
+        
+        RoomPlan plan = new RoomPlan(RoomTypeInfo.Get("warehouse"), new RoomArea(new Rect2I(2, 6, 5, 4)));
+        plan.Doors.Add(new Vector2I(4, 9));
+        plan.Furniture[new Vector2I(3, 7)] = StructureInfo.Get("crate");
+        plan.Furniture[new Vector2I(4, 7)] = StructureInfo.Get("crate");
+        _world.ConstructRoom(plan, StructureInfo.Get("stone_wall"), StructureInfo.Get("wooden_door"));
+        
     }
     
 }
