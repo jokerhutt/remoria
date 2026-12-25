@@ -21,6 +21,7 @@ public partial class Main : Node2D
     private PawnRenderer _pawnRenderer;
     private ZoneRenderer _zoneRenderer;
     private HarvestMarkRenderer _harvestMarkRenderer;
+    private BlueprintRenderer _blueprintRenderer;
 
     private JobSystem _jobSystem;
 
@@ -76,6 +77,9 @@ public partial class Main : Node2D
         _harvestMarkRenderer = GetNode<HarvestMarkRenderer>("HarvestMarkLayer");
         _harvestMarkRenderer.Render(_world);
 
+        _blueprintRenderer = GetNode<BlueprintRenderer>("BlueprintLayer");
+        _blueprintRenderer.Render(_world);
+
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
         
@@ -99,10 +103,9 @@ public partial class Main : Node2D
         settingsButton.Pressed += settingsMenu.Open;
 
         // Event Handleres
-        _world.StructuresChanged += () =>
-        {
-            _structureRenderer.Render(_world);
-        };
+        _world.StructuresChanged += tile => _structureRenderer.Render(_world);
+
+        _world.BlueprintsChanged += () => _blueprintRenderer.Render(_world);
 
         _world.HarvestMarksChanged += () =>
         {
@@ -135,6 +138,9 @@ public partial class Main : Node2D
         _world.AddItem(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
         _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
         _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
+        _world.AddItem(ItemInfo.Get("stone"), 20, new Vector2I(2, 14));
+        
+        _world.PlaceBlueprint(StructureInfo.Get("stone_wall"), new Vector2I(8, 8));
 
         _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
     }

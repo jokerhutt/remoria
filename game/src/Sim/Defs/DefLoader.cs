@@ -108,8 +108,29 @@ public class DefLoader
                 }
                 harvest = new HarvestInfo(json.Harvest.Time, yield, json.Harvest.Amount);
             }
+
+            Dictionary<ItemInfo, int> cost = new Dictionary<ItemInfo, int>();
+            if (json.Cost != null)
+            {
+                foreach (KeyValuePair<string, int> pair in json.Cost)
+                {
+                    if (!ItemInfo.TryGet(pair.Key, out ItemInfo item))
+                    {
+                        errors.Add($"{id}: cost item \"{pair.Key}\" is not an item");
+                        continue;
+                    }
+
+                    cost[item] = pair.Value;
+                }
+            }
             
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest));
+            if (cost.Count > 0 && json.BuildTime <= 0)
+            {
+                errors.Add($"{id}: has a cost but buildTime must be > 0");
+                continue;
+            }
+            
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, cost, json.BuildTime));
         }
         
     }

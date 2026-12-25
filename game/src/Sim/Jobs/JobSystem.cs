@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
@@ -24,6 +25,8 @@ public class JobSystem
     {
         CreateHaulJobs();
         CreateHarvestJobs();
+        CreateDeliverJobs();
+        CreateConstructJobs();
 
         foreach (Pawn pawn in _world.Pawns) 
         {
@@ -52,6 +55,30 @@ public class JobSystem
         }
     }
 
+    private void CreateConstructJobs()
+    {
+        foreach (Blueprint blueprint in _world.GetBlueprints())
+        {
+            if (!blueprint.HasAllMaterials || HasConstructJobFor(blueprint.Tile))
+            {
+                continue;
+            }
+            _jobs.Add(new ConstructJob(blueprint.Tile));
+        }
+    }
+    
+    private bool HasConstructJobFor(Vector2I tile)
+    {
+        foreach (Job job in _jobs)
+        {
+            if (job is ConstructJob construct && construct.BlueprintTile == tile)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     private void CreateHarvestJobs()
     {
@@ -63,6 +90,46 @@ public class JobSystem
             } 
             _jobs.Add(new HarvestJob(tile));
         }
+    }
+
+    private void CreateDeliverJobs()
+    {
+        foreach (Blueprint blueprint in _world.GetBlueprints()) 
+        {
+            if (HasDeliverJobFor(blueprint.Tile))
+            {
+                continue;
+            }
+
+            foreach (ItemInfo item in blueprint.Info.Cost.Keys)
+            {
+                if (blueprint.Needed(item) <= 0)
+                {
+                    continue;
+                }
+
+                Vector2I? source = _world.FindItem(item);
+                if (source != null)
+                {
+                    _jobs.Add(new DeliverJob(blueprint.Tile, item, source.Value));
+                    break;
+                }
+
+            }
+            
+        }
+    }
+    
+    private bool HasDeliverJobFor(Vector2I tile)
+    {
+        foreach (Job job in _jobs)
+        {
+            if (job is DeliverJob deliver && deliver.BlueprintTile == tile)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private bool HasHarvestJobFor(Vector2I tile)

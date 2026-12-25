@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Remoria.Sim.Defs;
 
 internal class StructureJson
@@ -9,5 +11,8 @@ internal class StructureJson
     
     public int[] Sprite { get; set; }
     public HarvestJson Harvest { get; set; }
+    public Dictionary<string, int> Cost { get; set; }
+    public float BuildTime { get; set; }
+    
     
 }
