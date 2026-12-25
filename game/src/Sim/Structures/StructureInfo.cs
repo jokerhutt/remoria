@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Items;
+using Remoria.Sim.Rooms;
 
 namespace Remoria.Sim.Structures;
 
@@ -14,13 +15,14 @@ public class StructureInfo
     public Vector2I Sprite { get; }
     public HarvestInfo Harvest { get; }
     
-    // public RoomTypeInfo Room { get; internal set; }
+    public RoomTypeInfo Room { get; internal set; }
     public bool IsCore { get; internal set; }
     
     public Dictionary<ItemInfo, int> Cost { get; }
     public float BuildTime { get; }
+    public StorageInfo Storage { get; }
 
-    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, Dictionary<ItemInfo, int> cost, float buildTime)
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime)
     {
         Id = id;
         Kind = kind;
@@ -29,6 +31,7 @@ public class StructureInfo
         Sprite = sprite;
         MaxHp = maxHp;
         Harvest = harvest;
+        Storage = storage;
         Cost = cost;
         BuildTime = buildTime;
     }

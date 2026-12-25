@@ -43,6 +43,7 @@ public partial class Main : Node2D
         
         // Load JSON defs
         DefLoader.LoadAll();
+        GD.Print(StructureInfo.Get("crate").Room.Id);
         
         // Init World
         _world = new World(20, 20);
