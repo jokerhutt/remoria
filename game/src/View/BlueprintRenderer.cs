@@ -4,18 +4,46 @@ using Remoria.Sim.Construction;
 
 namespace Remoria.View;
 
-public partial class BlueprintRenderer : TileMapLayer
+public partial class BlueprintRenderer : Node2D
 {
+    [Export] public Texture2D Structures;   // drag structures.png in
+
+    private const int TileSize = 16;
+    private static readonly Color Ghost = new Color(1f, 1f, 1f, 0.35f);
+    private static readonly Color DotFull = new Color(1f, 1f, 1f, 0.95f);
+    private static readonly Color DotEmpty = new Color(0f, 0f, 0f, 0.5f);
+
+    private World _world;
 
     public void Render(World world)
     {
-        Clear();
+        _world = world;
+        QueueRedraw();
+    }
 
-        foreach (Blueprint blueprint in world.GetBlueprints())
+    public override void _Draw()
+    {
+        if (_world == null)
         {
-            SetCell(blueprint.Tile, 0, blueprint.Info.Sprite);
+            return;
+        }
+
+        foreach (Blueprint blueprint in _world.GetBlueprints())
+        {
+            Vector2 origin = blueprint.Tile * TileSize;
+
+            // ghost sprite
+            Rect2 dest = new Rect2(origin, new Vector2(TileSize, TileSize));
+            Rect2 source = new Rect2(blueprint.Info.Sprite * TileSize, new Vector2(TileSize, TileSize));
+            DrawTextureRectRegion(Structures, dest, source, Ghost);
+
+            // 4 delivery dots along the bottom
+            int filled = Mathf.FloorToInt(blueprint.DeliveredProgress * 4f);
+            for (int i = 0; i < 4; i++)
+            {
+                Rect2 dot = new Rect2(origin + new Vector2(2 + i * 3.5f, 13), new Vector2(2, 2));
+                DrawRect(dot, i < filled ? DotFull : DotEmpty);
+            }
         }
     }
-    
-    
 }

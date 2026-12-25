@@ -16,6 +16,21 @@ public class Blueprint
         Info = info;
         Tile = tile;
     }
+    
+    public float DeliveredProgress
+    {
+        get
+        {
+            int required = 0;
+            int delivered = 0;
+            foreach (KeyValuePair<ItemInfo, int> pair in Info.Cost)
+            {
+                required += pair.Value;
+                delivered += pair.Value - Needed(pair.Key);
+            }
+            return required == 0 ? 1f : (float)delivered / required;
+        }
+    }
 
     public int Needed(ItemInfo item)
     {

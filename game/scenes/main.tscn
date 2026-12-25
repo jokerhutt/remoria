@@ -68,10 +68,10 @@ script = ExtResource("2_jyhfs")
 tile_set = SubResource("TileSet_tipki")
 script = ExtResource("5_o6xl0")
 
-[node name="BlueprintLayer" type="TileMapLayer" parent="."]
-modulate = Color(1, 1, 1, 0.39215687)
-tile_set = SubResource("TileSet_tipki")
+[node name="BlueprintLayer" type="Node2D" parent="."]
+texture_filter = 1
 script = ExtResource("6_dp3eg")
+Structures = ExtResource("4_tefeu")
 
 [node name="HarvestMarkLayer" type="Node2D" parent="."]
 texture_filter = 1

@@ -74,7 +74,7 @@ public class DeliverJob : Job
                 return;
             }
 
-            int left = blueprint.Deliver(pawn.Carrying.Info, pawn.Carrying.Count);
+            int left = world.DeliverToBlueprint(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count);
             pawn.Carrying.Count = left;
             DropCarried(pawn, world);   // drops leftovers, if any
             IsDone = true;

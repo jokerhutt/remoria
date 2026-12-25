@@ -75,6 +75,18 @@ public class World
         return _structures[tile.Y * Width + tile.X];
     }
     
+    public int DeliverToBlueprint(Vector2I tile, ItemInfo item, int count)
+    {
+        Blueprint blueprint = GetBlueprint(tile);
+        if (blueprint == null)
+        {
+            return count;
+        }
+        int left = blueprint.Deliver(item, count);
+        BlueprintsChanged?.Invoke();
+        return left;
+    }
+    
     
     public Vector2I? FindStandTile(Vector2I target)
     {
