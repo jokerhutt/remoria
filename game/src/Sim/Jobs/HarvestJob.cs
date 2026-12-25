@@ -28,7 +28,7 @@ public class HarvestJob : Job
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
     {
 
-        if (!world.IsMarkedForHarvest(TargetTile))
+        if (!world.Designations.IsMarkedForHarvest(TargetTile))
         {
            pawn.Interrupt();
            IsDone = true;
@@ -43,7 +43,7 @@ public class HarvestJob : Job
         Structure target = world.Structures.Get(TargetTile);
         if (target == null)
         {
-            world.UnmarkHarvest(TargetTile);
+            world.Designations.UnmarkHarvest(TargetTile);
             IsDone = true;
             return;
         }
@@ -76,7 +76,7 @@ public class HarvestJob : Job
             HarvestInfo harvest = target.Info.Harvest;
             world.Structures.Remove(TargetTile);
             pathfinder.RefreshTile(TargetTile);
-            world.UnmarkHarvest(TargetTile);
+            world.Designations.UnmarkHarvest(TargetTile);
             world.DropNearby(new ItemStack(harvest.Yield, harvest.Amount), TargetTile);
             IsDone = true;
         }

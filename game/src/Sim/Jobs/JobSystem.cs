@@ -38,7 +38,7 @@ public class JobSystem
     // One haul job per loose item outside a stockpile.
     private void CreateHaulJobs()
     {
-        foreach (Vector2I tile in _world.GetLooseItemTiles())
+        foreach (Vector2I tile in _world.StorageService.GetLooseItemTiles())
         {
             if (HasHaulJobFor(tile))
             {
@@ -46,7 +46,7 @@ public class JobSystem
             }
 
             ItemStack item = _world.Items.Get(tile);
-            Vector2I? target = _world.FindStockpileTile(item.Info);
+            Vector2I? target = _world.StorageService.FindStockpileTile(item.Info);
             if (target != null)
             {
                 GD.Print($"Added Job for {target.Value} at {tile}");
@@ -82,7 +82,7 @@ public class JobSystem
 
     private void CreateHarvestJobs()
     {
-        foreach (Vector2I tile in _world.GetHarvestMarks()) 
+        foreach (Vector2I tile in _world.Designations.GetHarvestMarks()) 
         {
             if (HasHarvestJobFor(tile))
             {

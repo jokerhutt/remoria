@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
+using Remoria.Sim.Orders;
 using Remoria.Sim.Pawns;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
@@ -14,26 +15,33 @@ public class World
     public int Width { get; }
     public int Height { get; }
     
+    // Grids
     public ItemGrid Items { get; }
     public StructureGrid Structures { get; }
     public BlueprintGrid Blueprints { get; }
+    public DesignationGrid Designations { get; }
+    
+    // Services
+    
+    public StorageService StorageService { get; }
     
     private readonly Terrain[] _terrain;
-    public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
-    private readonly Dictionary<Vector2I, Blueprint> _blueprints = new Dictionary<Vector2I, Blueprint>();
-
-    public event Action HarvestMarksChanged;
-    
     public World(int width, int height)
     {
         Width = width; Height = height;
         _terrain = new Terrain[width * height];
 
+        // grid dbs
         Items = new ItemGrid();
         Structures = new StructureGrid(Width, Height);
+        Blueprints = new BlueprintGrid();
+        Designations = new DesignationGrid(Structures);
+        
+        // services
+        StorageService = new StorageService(Items);
 
     }
 
@@ -124,32 +132,6 @@ public class World
         }
         return null;
     }
-
-    public List<Vector2I> GetLooseItemTiles()
-    {
-        List<Vector2I> result = new List<Vector2I>();
-
-        foreach (Vector2I tile in Items._items.Keys)
-        {
-            if (!IsInStockpile(tile))
-            {
-                result.Add(tile);
-            }
-        }
-        return result;
-    }
-    
-    public bool IsInStockpile(Vector2I tile)
-    {
-        foreach (Stockpile stockpile in Stockpiles)
-        {
-            if (stockpile.Contains(tile))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
     
     public void DropNearby(ItemStack stack, Vector2I center)
     {
@@ -162,7 +144,7 @@ public class World
                 for (int x = center.X - radius; x <= center.X + radius; x++)
                 {
                     Vector2I tile = new Vector2I(x, y);
-                    if (!InBounds(tile))
+                    if (!InBounds(tile) || !IsWalkable(tile))
                     {
                         continue;
                     }
@@ -183,72 +165,7 @@ public class World
         return tile.X >= 0 && tile.Y >= 0 && tile.X < Width && tile.Y < Height;
     }
     
-    public bool IsMarkedForHarvest(Vector2I tile)
-    {
-        return _harvestMarks.Contains(tile);
-    }
-    
-    public Vector2I? FindStockpileTile(ItemInfo info)
-    {
-        foreach (Stockpile stockpile in Stockpiles)
-        {
-            foreach (Vector2I tile in stockpile.Tiles)
-            {
-                ItemStack existing = Items.Get(tile);
 
-                if (existing == null || (existing.Info == info && existing.Count < info.StackSize))
-                {
-                    return tile;
-                }
-            }
-        }
-        return null;   // no room anywhere
-    }
-
-
-    
-    public Dictionary<ItemInfo, int> GetStockpileTotals()
-    {
-        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
-
-        foreach (Stockpile stockpile in Stockpiles)
-        {
-            foreach (Vector2I tile in stockpile.Tiles)
-            {
-                ItemStack item = Items.Get(tile);
-                if (item == null)
-                {
-                    continue;
-                }
-
-                totals.TryGetValue(item.Info, out int current);
-                totals[item.Info] = current + item.Count;
-            }
-        }
-
-        return totals;
-    }
-    
-    public void MarkForHarvest(Vector2I tile)
-    {
-        Structure structure = Structures.Get(tile);
-        if (structure != null && structure.Info.Kind == StructureKind.Plant)
-        {
-            _harvestMarks.Add(tile);
-            HarvestMarksChanged?.Invoke();
-        }
-    }
-
-    public void UnmarkHarvest(Vector2I tile)
-    {
-        _harvestMarks.Remove(tile);
-        HarvestMarksChanged?.Invoke();
-    }
-
-    public IEnumerable<Vector2I> GetHarvestMarks()
-    {
-        return _harvestMarks;
-    }
 
 
     

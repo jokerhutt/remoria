@@ -10,7 +10,7 @@ public partial class ResourceListUI : Label
 {
     public void Render(World world)
     {
-        Dictionary<ItemInfo, int> totals = world.GetStockpileTotals();
+        Dictionary<ItemInfo, int> totals = world.StorageService.GetStockpileTotals();
         StringBuilder sb = new StringBuilder();
 
         foreach (KeyValuePair<ItemInfo, int> entry in totals)

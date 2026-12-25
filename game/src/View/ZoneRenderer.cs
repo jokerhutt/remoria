@@ -23,7 +23,7 @@ public partial class ZoneRenderer : Node2D
             return;
         }
 
-        foreach (Stockpile stockpile in _world.Stockpiles)
+        foreach (Stockpile stockpile in _world.StorageService.Stockpiles)
         {
             foreach (Vector2I tile in stockpile.Tiles)
             {

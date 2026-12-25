@@ -28,7 +28,7 @@ public partial class BlueprintRenderer : Node2D
             return;
         }
 
-        foreach (Blueprint blueprint in _world.GetBlueprints())
+        foreach (Blueprint blueprint in _world.Blueprints.GetAll())
         {
             Vector2 origin = blueprint.Tile * TileSize;
             

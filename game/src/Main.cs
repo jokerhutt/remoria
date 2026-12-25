@@ -103,16 +103,16 @@ public partial class Main : Node2D
         settingsButton.Pressed += settingsMenu.Open;
 
         // Event Handleres
-        _world.StructuresChanged += tile => _structureRenderer.Render(_world);
+        _world.Structures.Changed += tile => _structureRenderer.Render(_world);
 
-        _world.BlueprintsChanged += () => _blueprintRenderer.Render(_world);
+        _world.Blueprints.Changed += () => _blueprintRenderer.Render(_world);
 
-        _world.HarvestMarksChanged += () =>
+        _world.Designations.Changed += () =>
         {
             _harvestMarkRenderer.Render(_world);
         };
 
-        _world.ItemsChanged += () =>
+        _world.Items.Changed += () =>
         {
             _itemRenderer.Render(_world);
             _resourceList.Render(_world);
@@ -127,22 +127,22 @@ public partial class Main : Node2D
         
         for (int i = 12; i < 16; i++)
         {
-            _world.PlaceStructure(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
+            _world.Structures.Place(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
         }
 
         for (int i = 12; i < 16; i++)
         {
-            _world.PlaceStructure(StructureInfo.Get("tree"), new Vector2I(i, 16));
+            _world.Structures.Place(StructureInfo.Get("tree"), new Vector2I(i, 16));
         }
         
-        _world.AddItem(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
-        _world.AddItem(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
-        _world.AddItem(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
-        _world.AddItem(ItemInfo.Get("stone"), 20, new Vector2I(2, 14));
+        _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
+        _world.Items.Add(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
+        _world.Items.Add(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
+        _world.Items.Add(ItemInfo.Get("stone"), 20, new Vector2I(2, 14));
         
         _world.PlaceBlueprint(StructureInfo.Get("stone_wall"), new Vector2I(8, 8));
 
-        _world.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
+        _world.StorageService.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
     }
     
 }

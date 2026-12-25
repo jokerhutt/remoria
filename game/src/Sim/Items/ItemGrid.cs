@@ -24,7 +24,7 @@ public class ItemGrid
         if (existing == null)
         {
             int placed = Math.Min(count, info.StackSize);
-            _items[tile] = new ItemStack(info, count);
+            _items[tile] = new ItemStack(info, placed);
             Changed?.Invoke();
             return count - placed;
         }

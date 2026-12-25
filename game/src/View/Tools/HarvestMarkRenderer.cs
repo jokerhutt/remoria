@@ -26,7 +26,7 @@ public partial class HarvestMarkRenderer : Node2D
             return;
         }
 
-        foreach (Vector2I tile in _world.GetHarvestMarks())
+        foreach (Vector2I tile in _world.Designations.GetHarvestMarks())
         {
             Rect2 rect = new Rect2(tile * 16, new Vector2(16, 16));
             DrawTextureRectRegion(Icons, rect, AxeRegion, Tint);

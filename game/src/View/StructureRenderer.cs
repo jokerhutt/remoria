@@ -15,7 +15,7 @@ public partial class StructureRenderer : TileMapLayer
             for (int x = 0; x < world.Width; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
-                Structure structure = world.GetStructure(tile);
+                Structure structure = world.Structures.Get(tile);
 
                 if (structure != null)
                 {

@@ -35,13 +35,13 @@ public class OrderTool : ITool
 
                 if (_mode == OrderMode.Chop)
                 {
-                    _world.MarkForHarvest(tile);
+                    _world.Designations.MarkHarvest(tile);
                     GD.Print($"Created chop order for ({tile.X}, {tile.Y})");
                 }
 
                 if (_mode == OrderMode.Cancel)
                 {
-                    _world.UnmarkHarvest(tile);
+                    _world.Designations.MarkHarvest(tile);
                     GD.Print($"Cancelled chop order for ({tile.X}, {tile.Y})");
                 }
                 
