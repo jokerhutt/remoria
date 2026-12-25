@@ -10,6 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="data\items.json" />
+    <Content Include="data\rooms.json" />
     <Content Include="data\structures.json" />
     <Content Include="data\terrain.json" />
   </ItemGroup>
