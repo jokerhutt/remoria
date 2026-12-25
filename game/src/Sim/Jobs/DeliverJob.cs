@@ -49,7 +49,7 @@ public class DeliverJob : Job
             
             if (pile == null || pile.Info != Item)
             {
-                _sourceTile = world.Items.Find(Item);
+                _sourceTile = world.Items.FindNearest(Item, pawn.Tile);
                 if (_sourceTile == null)
                 {
                     Fail(pawn, world);   // no wood anywhere

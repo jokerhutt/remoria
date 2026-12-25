@@ -57,6 +57,28 @@ public class ItemGrid
         }
         return null;
     }
+    
+    public Vector2I? FindNearest(ItemInfo info, Vector2I from)
+    {
+        Vector2I? best = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items)
+        {
+            if (pair.Value.Info != info)
+            {
+                continue;
+            }
+
+            float distance = ((Vector2)(pair.Key - from)).Length();
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = pair.Key;
+            }
+        }
+        return best;
+    }
 
     public ItemStack Take(Vector2I tile, int count)
     {
