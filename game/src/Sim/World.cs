@@ -109,6 +109,18 @@ public class World
 
         return count - added;
     }
+    
+    public Vector2I? FindItem(ItemInfo info)
+    {
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items)
+        {
+            if (pair.Value.Info == info)
+            {
+                return pair.Key;
+            }
+        }
+        return null;
+    }
 
     public ItemStack TakeItem(Vector2I tile, int count)
     {

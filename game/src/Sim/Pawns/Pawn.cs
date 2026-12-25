@@ -113,6 +113,24 @@ public class Pawn
 
     }
 
+    public bool PickUp(World world, Vector2I tile, int max)
+    {
+        if (Carrying != null)
+        {
+            return false;
+        }
+
+        ItemStack item = world.GetItem(tile);
+        if (item == null)
+        {
+            return false;
+        }
+
+        Carrying = world.TakeItem(tile, Mathf.Min(max, item.Count));
+        return true;
+
+    }
+
     public void Update(float delta, World world)
     {
         

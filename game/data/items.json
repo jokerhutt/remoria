@@ -1,4 +1,5 @@
 {
   "grain": { "stackSize": 50, "sprite": [0, 0] },
-  "wood": { "stackSize": 50, "sprite": [1, 0] }
+  "wood": { "stackSize": 50, "sprite": [1, 0] },
+  "stone": { "stackSize": 50, "sprite": [2, 0]}
 }

@@ -39,6 +39,7 @@ sources/0 = SubResource("TileSetAtlasSource_o6xl0")
 texture = ExtResource("6_85g3d")
 0:0/0 = 0
 1:0/0 = 0
+2:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_eb6dy"]
 sources/0 = SubResource("TileSetAtlasSource_ya4ey")
