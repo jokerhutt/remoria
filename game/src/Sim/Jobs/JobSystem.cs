@@ -69,7 +69,7 @@ public class JobSystem
 
     private void CreateConstructJobs()
     {
-        foreach (Blueprint blueprint in _world.Blueprints.GetAll())
+        foreach (Blueprint blueprint in _world.Blueprints.All)
         {
             if (!blueprint.HasAllMaterials || HasJobFor<ConstructJob>(blueprint.Tile))
             {
@@ -94,7 +94,7 @@ public class JobSystem
 
     private void CreateDeliverJobs()
     {
-        foreach (Blueprint blueprint in _world.Blueprints.GetAll()) 
+        foreach (Blueprint blueprint in _world.Blueprints.All) 
         {
             if (HasJobFor<DeliverJob>(blueprint.Tile))
             {

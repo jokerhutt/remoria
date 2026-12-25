@@ -6,8 +6,6 @@ namespace Remoria.View;
 
 public partial class PawnView : Sprite2D
 {
-    private const int TileSize = 16;
-
     private const int TowardsFrame = 0;
     private const int AwayFrame = 1;
     private const int SideFrame = 2;
@@ -30,7 +28,7 @@ public partial class PawnView : Sprite2D
     
     private static Vector2 TileToPixel(Vector2I tile)
     {
-        return new Vector2(tile.X * TileSize + TileSize / 2f, tile.Y * TileSize + TileSize / 2f);
+        return new Vector2(tile.X * ViewConstants.TileSize + ViewConstants.TileSize / 2f, tile.Y * ViewConstants.TileSize + ViewConstants.TileSize / 2f);
     }
 
     private void UpdateFrame()

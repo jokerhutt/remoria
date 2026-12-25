@@ -8,7 +8,7 @@ public partial class HarvestMarkRenderer : Node2D
 
     [Export] public Texture2D Icons;
     
-    private static readonly Rect2 AxeRegion = new Rect2(0, 0, 16, 16);
+    private static readonly Rect2 AxeRegion = new Rect2(0, 0, ViewConstants.TileSize, ViewConstants.TileSize);
     private static readonly Color Tint = new Color(1f, 1f, 1f, 0.7f);
 
     private World _world;
@@ -28,7 +28,7 @@ public partial class HarvestMarkRenderer : Node2D
 
         foreach (Vector2I tile in _world.Designations.GetHarvestMarks())
         {
-            Rect2 rect = new Rect2(tile * 16, new Vector2(16, 16));
+            Rect2 rect = new Rect2(tile * ViewConstants.TileSize, new Vector2(ViewConstants.TileSize, ViewConstants.TileSize));
             DrawTextureRectRegion(Icons, rect, AxeRegion, Tint);
         }
     }

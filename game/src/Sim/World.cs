@@ -109,9 +109,6 @@ public class World
 
     public Terrain GetTerrain(int x, int y) => _terrain[y * Width + x];
     
-
-    
-    
     public Vector2I? FindStandTile(Vector2I target)
     {
         for (int dy = -1; dy <= 1; dy++)

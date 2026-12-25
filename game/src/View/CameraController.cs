@@ -16,7 +16,7 @@ public partial class CameraController : Camera2D
     private Vector2 GetMapCenterPx(TileMapLayer map)
     {
         Rect2I cells = map.GetUsedRect();
-        Vector2 tileSize = map.TileSet.TileSize;
+        Vector2 tileSize = new Vector2I(ViewConstants.TileSize, ViewConstants.TileSize); 
         return((Vector2)cells.Position + (Vector2)cells.Size / 2) * tileSize;
     }
 

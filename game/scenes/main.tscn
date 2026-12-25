@@ -8,9 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://wmbosf51o4a8" path="res://assets/tiles/structures.png" id="4_tefeu"]
 [ext_resource type="Script" uid="uid://wun4a8t3db7g" path="res://src/View/StructureRenderer.cs" id="5_o6xl0"]
 [ext_resource type="Texture2D" uid="uid://cjnpvds1amdyb" path="res://assets/tiles/items.png" id="6_85g3d"]
-[ext_resource type="Script" uid="uid://bqd2qim3v6goe" path="res://src/View/Tools/HarvestMarkRenderer.cs" id="6_a8y0u"]
 [ext_resource type="Script" uid="uid://c1nd7220wppst" path="res://src/View/BlueprintRenderer.cs" id="6_dp3eg"]
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
+[ext_resource type="Script" uid="uid://bqd2qim3v6goe" path="res://src/View/HarvestMarkRenderer.cs" id="7_dp3eg"]
 [ext_resource type="Script" uid="uid://cki1c0rhskeo7" path="res://src/View/ZoneRenderer.cs" id="8_choun"]
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
@@ -75,7 +75,7 @@ Structures = ExtResource("4_tefeu")
 
 [node name="HarvestMarkLayer" type="Node2D" parent="."]
 texture_filter = 1
-script = ExtResource("6_a8y0u")
+script = ExtResource("7_dp3eg")
 Icons = ExtResource("12_trceg")
 
 [node name="ItemLayer" type="TileMapLayer" parent="."]

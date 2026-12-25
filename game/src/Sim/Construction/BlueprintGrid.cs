@@ -10,6 +10,7 @@ public class BlueprintGrid
 {
    
     private readonly Dictionary<Vector2I, Blueprint> _blueprints = new Dictionary<Vector2I, Blueprint>();
+    public IEnumerable<Blueprint> All => _blueprints.Values;
     public event Action Changed;
 
     
@@ -55,12 +56,6 @@ public class BlueprintGrid
             Changed?.Invoke();
         }
     }
-    
-    public IEnumerable<Blueprint> GetAll()
-    {
-        return _blueprints.Values;
-    }
-
 
     
 }
