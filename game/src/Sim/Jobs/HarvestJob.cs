@@ -50,7 +50,7 @@ public class HarvestJob : Job
 
         if (_step == HarvestStep.GoToTarget)
         {
-            _standTile ??= FindStandTile(world);
+            _standTile ??= world.FindStandTile(TargetTile);
 
             if (_standTile == null)
             {
@@ -83,24 +83,5 @@ public class HarvestJob : Job
         
     }
     
-    private Vector2I? FindStandTile(World world)
-    {
-        for (int dy = -1; dy <= 1; dy++)
-        {
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                if (dx == 0 && dy == 0)
-                {
-                    continue;
-                }
 
-                Vector2I tile = TargetTile + new Vector2I(dx, dy);
-                if (world.InBounds(tile) && world.IsWalkable(tile))
-                {
-                    return tile;
-                }
-            }
-        }
-        return null;
-    }
 }

@@ -26,6 +26,7 @@ public class JobSystem
         CreateHaulJobs();
         CreateHarvestJobs();
         CreateDeliverJobs();
+        CreateConstructJobs();
 
         foreach (Pawn pawn in _world.Pawns) 
         {
@@ -52,6 +53,30 @@ public class JobSystem
                 _jobs.Add(new HaulJob(tile, target.Value));
             }
         }
+    }
+
+    private void CreateConstructJobs()
+    {
+        foreach (Blueprint blueprint in _world.GetBlueprints())
+        {
+            if (!blueprint.HasAllMaterials || HasConstructJobFor(blueprint.Tile))
+            {
+                continue;
+            }
+            _jobs.Add(new ConstructJob(blueprint.Tile));
+        }
+    }
+    
+    private bool HasConstructJobFor(Vector2I tile)
+    {
+        foreach (Job job in _jobs)
+        {
+            if (job is ConstructJob construct && construct.BlueprintTile == tile)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
 

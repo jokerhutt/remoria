@@ -74,6 +74,28 @@ public class World
     {
         return _structures[tile.Y * Width + tile.X];
     }
+    
+    
+    public Vector2I? FindStandTile(Vector2I target)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (dx == 0 && dy == 0)
+                {
+                    continue;
+                }
+
+                Vector2I tile = target + new Vector2I(dx, dy);
+                if (InBounds(tile) && IsWalkable(tile))
+                {
+                    return tile;
+                }
+            }
+        }
+        return null;
+    }
 
     public ItemStack GetItem(Vector2I tile)
     {
