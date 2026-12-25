@@ -16,7 +16,7 @@ public partial class ItemRenderer: TileMapLayer
             for (int x = 0; x < world.Width; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
-                ItemStack itemStack = world.GetItem(tile);
+                ItemStack itemStack = world.Items.Get(tile);
 
                 if (itemStack != null)
                 {

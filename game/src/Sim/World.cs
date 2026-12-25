@@ -11,26 +11,30 @@ namespace Remoria.Sim;
 
 public class World
 {
-    public readonly int Width, Height;
+    public int Width { get; }
+    public int Height { get; }
+    
+    public ItemGrid Items { get; }
+    public StructureGrid Structures { get; }
+    public BlueprintGrid Blueprints { get; }
+    
     private readonly Terrain[] _terrain;
-    private readonly Structure[] _structures;
-    private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
     public List<Stockpile> Stockpiles { get; } = new List<Stockpile>();
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();
 
     private readonly Dictionary<Vector2I, Blueprint> _blueprints = new Dictionary<Vector2I, Blueprint>();
 
-    public event Action ItemsChanged;
-    public event Action<Vector2I> StructuresChanged;
     public event Action HarvestMarksChanged;
-    public event Action BlueprintsChanged;
     
     public World(int width, int height)
     {
         Width = width; Height = height;
         _terrain = new Terrain[width * height];
-        _structures = new Structure[width * height];
+
+        Items = new ItemGrid();
+        Structures = new StructureGrid(Width, Height);
+
     }
 
     public Pawn SpawnPawn(Vector2I tile)
@@ -40,10 +44,37 @@ public class World
         return pawn;
     }
     
+    public bool CanBuild(Vector2I tile)
+    {
+        return InBounds(tile)
+               && Structures.Get(tile) == null
+               && Blueprints.Get(tile) == null;
+    }
+    
+    public void PlaceBlueprint(StructureInfo info, Vector2I tile)
+    {
+        if (CanBuild(tile))
+        {
+            Blueprints.Place(info, tile);
+        }
+    }
+    
+    public void CompleteBlueprint(Vector2I tile)
+    {
+        Blueprint blueprint = Blueprints.Get(tile);
+        if (blueprint == null)
+        {
+            return;
+        }
+
+        Blueprints.Remove(tile);
+        Structures.Place(blueprint.Info, tile);
+    }
+    
     public bool IsWalkable(Vector2I tile)
     {
 
-        Structure structure = GetStructure(tile);
+        Structure structure = Structures.Get(tile);
 
         if (structure != null && structure.Info.BlocksMovement)
         {
@@ -69,34 +100,8 @@ public class World
     }
 
     public Terrain GetTerrain(int x, int y) => _terrain[y * Width + x];
+    
 
-    public Structure GetStructure(Vector2I tile)
-    {
-        return _structures[tile.Y * Width + tile.X];
-    }
-    
-    public int DeliverToBlueprint(Vector2I tile, ItemInfo item, int count)
-    {
-        Blueprint blueprint = GetBlueprint(tile);
-        if (blueprint == null)
-        {
-            return count;
-        }
-        int left = blueprint.Deliver(item, count);
-        BlueprintsChanged?.Invoke();
-        return left;
-    }
-    
-    public void AddBlueprintWork(Vector2I tile, float seconds)
-    {
-        Blueprint blueprint = GetBlueprint(tile);
-        if (blueprint == null)
-        {
-            return;
-        }
-        blueprint.AddWork(seconds);
-        BlueprintsChanged?.Invoke();
-    }
     
     
     public Vector2I? FindStandTile(Vector2I target)
@@ -120,78 +125,11 @@ public class World
         return null;
     }
 
-    public ItemStack GetItem(Vector2I tile)
-    {
-        _items.TryGetValue(tile, out ItemStack item);
-        return item;
-    }
-
-    public int AddItem(ItemInfo info, int count, Vector2I tile)
-    {
-        ItemStack existing = GetItem(tile);
-
-        if (existing == null)
-        {
-            int placed = Math.Min(count, info.StackSize);
-            _items[tile] = new ItemStack(info, count);
-            ItemsChanged?.Invoke();
-            return count - placed;
-        }
-
-        if (existing.Info != info)
-        {
-            return count;
-        }
-
-        int room = info.StackSize - existing.Count;
-        int added = Math.Min(count, room);
-
-        if (added > 0)
-        {
-            existing.Count += added;
-            ItemsChanged?.Invoke();
-        }
-
-        return count - added;
-    }
-    
-    public Vector2I? FindItem(ItemInfo info)
-    {
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items)
-        {
-            if (pair.Value.Info == info)
-            {
-                return pair.Key;
-            }
-        }
-        return null;
-    }
-
-    public ItemStack TakeItem(Vector2I tile, int count)
-    {
-        ItemStack existing = GetItem(tile);
-        if (existing == null)
-        {
-            return null;
-        }
-
-        int taken = Math.Min(count, existing.Count);
-        existing.Count -= taken;
-
-        if (existing.Count == 0)
-        {
-            _items.Remove(tile);
-        }
-
-        ItemsChanged?.Invoke();
-        return new ItemStack(existing.Info, taken);
-    }
-
     public List<Vector2I> GetLooseItemTiles()
     {
         List<Vector2I> result = new List<Vector2I>();
 
-        foreach (Vector2I tile in _items.Keys)
+        foreach (Vector2I tile in Items._items.Keys)
         {
             if (!IsInStockpile(tile))
             {
@@ -229,7 +167,7 @@ public class World
                         continue;
                     }
 
-                    left = AddItem(stack.Info, left, tile);
+                    left = Items.Add(stack.Info, left, tile);
                     if (left == 0)
                     {
                         return;
@@ -256,7 +194,7 @@ public class World
         {
             foreach (Vector2I tile in stockpile.Tiles)
             {
-                ItemStack existing = GetItem(tile);
+                ItemStack existing = Items.Get(tile);
 
                 if (existing == null || (existing.Info == info && existing.Count < info.StackSize))
                 {
@@ -267,17 +205,7 @@ public class World
         return null;   // no room anywhere
     }
 
-    public void PlaceStructure(StructureInfo info, Vector2I tile)
-    {
-        _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
-        StructuresChanged?.Invoke(tile);
-    }
-    
-    public void RemoveStructure(Vector2I tile)
-    {
-        _structures[tile.Y * Width + tile.X] = null;
-        StructuresChanged?.Invoke(tile);
-    }
+
     
     public Dictionary<ItemInfo, int> GetStockpileTotals()
     {
@@ -287,7 +215,7 @@ public class World
         {
             foreach (Vector2I tile in stockpile.Tiles)
             {
-                ItemStack item = GetItem(tile);
+                ItemStack item = Items.Get(tile);
                 if (item == null)
                 {
                     continue;
@@ -301,10 +229,9 @@ public class World
         return totals;
     }
     
-    
     public void MarkForHarvest(Vector2I tile)
     {
-        Structure structure = GetStructure(tile);
+        Structure structure = Structures.Get(tile);
         if (structure != null && structure.Info.Kind == StructureKind.Plant)
         {
             _harvestMarks.Add(tile);
@@ -323,46 +250,7 @@ public class World
         return _harvestMarks;
     }
 
-    public void PlaceBlueprint(StructureInfo info, Vector2I tile)
-    {
-        if (GetStructure(tile) != null || _blueprints.ContainsKey(tile))
-        {
-            return;
-        }
 
-        _blueprints[tile] = new Blueprint(info, tile);
-        BlueprintsChanged?.Invoke();
-    }
-
-    public Blueprint GetBlueprint(Vector2I tile)
-    {
-        _blueprints.TryGetValue(tile, out Blueprint blueprint);
-        return blueprint;
-    }
-
-    public void RemoveBlueprint(Vector2I tile)
-    {
-        if (_blueprints.Remove(tile))
-        {
-            BlueprintsChanged?.Invoke();
-        }
-    }
-    
-    public IEnumerable<Blueprint> GetBlueprints()
-    {
-        return _blueprints.Values;
-    }
-
-    public void CompleteBlueprint(Vector2I tile)
-    {
-        Blueprint blueprint = GetBlueprint(tile);
-        if (blueprint == null)
-        {
-            return;
-        }
-        RemoveBlueprint(tile);
-        PlaceStructure(blueprint.Info, tile);
-    }
     
     
 }

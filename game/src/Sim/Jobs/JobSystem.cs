@@ -45,7 +45,7 @@ public class JobSystem
                 continue;
             }
 
-            ItemStack item = _world.GetItem(tile);
+            ItemStack item = _world.Items.Get(tile);
             Vector2I? target = _world.FindStockpileTile(item.Info);
             if (target != null)
             {
@@ -57,7 +57,7 @@ public class JobSystem
 
     private void CreateConstructJobs()
     {
-        foreach (Blueprint blueprint in _world.GetBlueprints())
+        foreach (Blueprint blueprint in _world.Blueprints.GetAll())
         {
             if (!blueprint.HasAllMaterials || HasConstructJobFor(blueprint.Tile))
             {
@@ -94,7 +94,7 @@ public class JobSystem
 
     private void CreateDeliverJobs()
     {
-        foreach (Blueprint blueprint in _world.GetBlueprints()) 
+        foreach (Blueprint blueprint in _world.Blueprints.GetAll()) 
         {
             if (HasDeliverJobFor(blueprint.Tile))
             {
@@ -108,7 +108,7 @@ public class JobSystem
                     continue;
                 }
 
-                Vector2I? source = _world.FindItem(item);
+                Vector2I? source = _world.Items.Find(item);
                 if (source != null)
                 {
                     _jobs.Add(new DeliverJob(blueprint.Tile, item, source.Value));

@@ -26,7 +26,7 @@ public class ConstructJob : Job
     
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
     {
-        Blueprint blueprint = world.GetBlueprint(BlueprintTile);
+        Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
         if (blueprint == null)
         {
             pawn.Interrupt();   // ! blueprint cancelled
@@ -59,7 +59,7 @@ public class ConstructJob : Job
             }
 
             float remaining = blueprint.Info.BuildTime - blueprint.WorkDone;
-            pawn.StartWork(remaining, delta => world.AddBlueprintWork(BlueprintTile, delta));
+            pawn.StartWork(remaining, delta => world.Blueprints.AddWork(BlueprintTile, delta));
             _step = ConstructStep.Build;
         }
         else if (_step == ConstructStep.Build)

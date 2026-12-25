@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace Remoria.Sim.Items;
+
+public class ItemGrid
+{
+    
+    private readonly Dictionary<Vector2I, ItemStack> _items = new Dictionary<Vector2I, ItemStack>();
+    public IEnumerable<KeyValuePair<Vector2I, ItemStack>> All => _items;
+    public event Action Changed;
+
+    public ItemStack Get(Vector2I tile)
+    {
+        _items.TryGetValue(tile, out ItemStack item);
+        return item;
+    }
+    
+    public int Add(ItemInfo info, int count, Vector2I tile)
+    {
+        ItemStack existing = Get(tile);
+
+        if (existing == null)
+        {
+            int placed = Math.Min(count, info.StackSize);
+            _items[tile] = new ItemStack(info, count);
+            Changed?.Invoke();
+            return count - placed;
+        }
+
+        if (existing.Info != info)
+        {
+            return count;
+        }
+
+        int room = info.StackSize - existing.Count;
+        int added = Math.Min(count, room);
+
+        if (added > 0)
+        {
+            existing.Count += added;
+            Changed?.Invoke();
+        }
+
+        return count - added;
+    } 
+    
+    public Vector2I? Find(ItemInfo info)
+    {
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items)
+        {
+            if (pair.Value.Info == info)
+            {
+                return pair.Key;
+            }
+        }
+        return null;
+    }
+
+    public ItemStack Take(Vector2I tile, int count)
+    {
+        ItemStack existing = Get(tile);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        int taken = Math.Min(count, existing.Count);
+        existing.Count -= taken;
+
+        if (existing.Count == 0)
+        {
+            _items.Remove(tile);
+        }
+
+        Changed?.Invoke();
+        return new ItemStack(existing.Info, taken);
+    }
+    
+}

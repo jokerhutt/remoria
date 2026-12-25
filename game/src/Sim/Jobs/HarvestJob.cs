@@ -40,7 +40,7 @@ public class HarvestJob : Job
             return;
         }
 
-        Structure target = world.GetStructure(TargetTile);
+        Structure target = world.Structures.Get(TargetTile);
         if (target == null)
         {
             world.UnmarkHarvest(TargetTile);
@@ -74,7 +74,7 @@ public class HarvestJob : Job
         else if (_step == HarvestStep.Work)
         {
             HarvestInfo harvest = target.Info.Harvest;
-            world.RemoveStructure(TargetTile);
+            world.Structures.Remove(TargetTile);
             pathfinder.RefreshTile(TargetTile);
             world.UnmarkHarvest(TargetTile);
             world.DropNearby(new ItemStack(harvest.Yield, harvest.Amount), TargetTile);

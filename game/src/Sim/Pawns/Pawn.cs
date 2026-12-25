@@ -74,13 +74,13 @@ public class Pawn
             return false;
         }
 
-        ItemStack item = world.GetItem(tile);
+        ItemStack item = world.Items.Get(tile);
         if (item == null)
         {
             return false;
         }
 
-        Carrying = world.TakeItem(tile, item.Count);
+        Carrying = world.Items.Take(tile, item.Count);
         return true;
     }
     
@@ -104,7 +104,7 @@ public class Pawn
             return true;
         }
 
-        int left = world.AddItem(Carrying.Info, Carrying.Count, tile);
+        int left = world.Items.Add(Carrying.Info, Carrying.Count, tile);
 
         if (left == 0)
         {
@@ -124,13 +124,13 @@ public class Pawn
             return false;
         }
 
-        ItemStack item = world.GetItem(tile);
+        ItemStack item = world.Items.Get(tile);
         if (item == null)
         {
             return false;
         }
 
-        Carrying = world.TakeItem(tile, Mathf.Min(max, item.Count));
+        Carrying = world.Items.Take(tile, Mathf.Min(max, item.Count));
         return true;
 
     }

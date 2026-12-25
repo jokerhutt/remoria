@@ -35,7 +35,7 @@ public class DeliverJob : Job
             return;
         }
 
-        Blueprint blueprint = world.GetBlueprint(BlueprintTile);
+        Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
         if (blueprint == null)
         {
             DropCarried(pawn, world);   // ! blueprint cancelled or finished
@@ -54,7 +54,7 @@ public class DeliverJob : Job
                 return;
             }
 
-            ItemStack pile = world.GetItem(_sourceTile);
+            ItemStack pile = world.Items.Get(_sourceTile);
             if (pile == null || pile.Info != Item || !pawn.PickUp(world, _sourceTile, blueprint.Needed(Item)))
             {
                 IsDone = true;   // ! pile gone or changed
@@ -74,7 +74,7 @@ public class DeliverJob : Job
                 return;
             }
 
-            int left = world.DeliverToBlueprint(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count);
+            int left = world.Blueprints.Deliver(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count);
             pawn.Carrying.Count = left;
             DropCarried(pawn, world);   // drops leftovers, if any
             IsDone = true;
