@@ -31,6 +31,17 @@ public partial class BlueprintRenderer : Node2D
         foreach (Blueprint blueprint in _world.GetBlueprints())
         {
             Vector2 origin = blueprint.Tile * TileSize;
+            
+            // solid quadrants: top-left, top-right, bottom-left, bottom-right
+            int built = Mathf.FloorToInt(blueprint.BuildProgress * 4f);
+            for (int i = 0; i < built; i++)
+            {
+                Vector2 offset = new Vector2((i % 2) * 8, (i / 2) * 8);
+                Vector2 half = new Vector2(8, 8);
+                Rect2 quadDest = new Rect2(origin + offset, half);
+                Rect2 quadSource = new Rect2(blueprint.Info.Sprite * TileSize + offset, half);
+                DrawTextureRectRegion(Structures, quadDest, quadSource, Colors.White);
+            }
 
             // ghost sprite
             Rect2 dest = new Rect2(origin, new Vector2(TileSize, TileSize));

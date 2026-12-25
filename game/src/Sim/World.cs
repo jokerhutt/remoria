@@ -87,6 +87,17 @@ public class World
         return left;
     }
     
+    public void AddBlueprintWork(Vector2I tile, float seconds)
+    {
+        Blueprint blueprint = GetBlueprint(tile);
+        if (blueprint == null)
+        {
+            return;
+        }
+        blueprint.AddWork(seconds);
+        BlueprintsChanged?.Invoke();
+    }
+    
     
     public Vector2I? FindStandTile(Vector2I target)
     {

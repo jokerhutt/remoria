@@ -58,7 +58,8 @@ public class ConstructJob : Job
                 return;
             }
 
-            pawn.StartWork(blueprint.Info.BuildTime);
+            float remaining = blueprint.Info.BuildTime - blueprint.WorkDone;
+            pawn.StartWork(remaining, delta => world.AddBlueprintWork(BlueprintTile, delta));
             _step = ConstructStep.Build;
         }
         else if (_step == ConstructStep.Build)

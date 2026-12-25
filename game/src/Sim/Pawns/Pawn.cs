@@ -29,6 +29,8 @@ public class Pawn
     public Job CurrentJob { get; set; }
     
     public ItemStack Carrying { get; set; }
+    
+    private Action<float> _onWork;
 
     private readonly Queue<Vector2I> _path = new Queue<Vector2I>();
     
@@ -82,15 +84,17 @@ public class Pawn
         return true;
     }
     
-    public void StartWork(float seconds)
+    public void StartWork(float seconds, Action<float> onWork = null)
     {
         _workRemaining = seconds;
+        _onWork = onWork;
     }
 
     public void Interrupt()
     {
         _path.Clear();
         _workRemaining = 0f;
+        _onWork = null;
     }
     
     public bool Drop(World world, Vector2I tile)
@@ -137,6 +141,7 @@ public class Pawn
         if (_workRemaining > 0f)
         {
             _workRemaining -= delta;
+            _onWork?.Invoke(delta);
             return;
         }
         
