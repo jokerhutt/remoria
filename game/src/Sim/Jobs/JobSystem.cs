@@ -71,11 +71,11 @@ public class JobSystem
     {
         foreach (Blueprint blueprint in _world.Blueprints.All)
         {
-            if (!blueprint.HasAllMaterials || HasJobFor<ConstructJob>(blueprint.Tile))
+            if (!blueprint.HasAllMaterials || WaitsForFloor(blueprint) || HasJobFor<ConstructJob>(blueprint.Tile))
             {
                 continue;
             }
-            _jobs.Add(new ConstructJob(blueprint.Tile));
+            _jobs.Add(new ConstructJob(blueprint.Tile, blueprint.Info.Layer));
         }
     }
 
@@ -94,9 +94,9 @@ public class JobSystem
 
     private void CreateDeliverJobs()
     {
-        foreach (Blueprint blueprint in _world.Blueprints.All) 
+        foreach (Blueprint blueprint in _world.Blueprints.All)
         {
-            if (HasJobFor<DeliverJob>(blueprint.Tile))
+            if (WaitsForFloor(blueprint) || HasJobFor<DeliverJob>(blueprint.Tile))
             {
                 continue;
             }
@@ -110,13 +110,17 @@ public class JobSystem
 
                 if (_world.Items.Find(item) != null)
                 {
-                    _jobs.Add(new DeliverJob(blueprint.Tile, item));
+                    _jobs.Add(new DeliverJob(blueprint.Tile, blueprint.Info.Layer, item));
                     break;
                 }
-
             }
-            
         }
+    }
+    
+    private bool WaitsForFloor(Blueprint blueprint)
+    {
+        return blueprint.Info.Layer == BuildLayer.Structure
+               && _world.Blueprints.Get(blueprint.Tile, BuildLayer.Floor) != null;
     }
     
     private void UpdatePawn(Pawn pawn)

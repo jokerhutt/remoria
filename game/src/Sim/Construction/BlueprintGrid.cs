@@ -9,14 +9,16 @@ namespace Remoria.Sim.Construction;
 public class BlueprintGrid
 {
    
-    private readonly Dictionary<Vector2I, Blueprint> _blueprints = new Dictionary<Vector2I, Blueprint>();
+    private readonly Dictionary<(Vector2I, BuildLayer), Blueprint> _blueprints = new Dictionary<(Vector2I, BuildLayer), Blueprint>();
     public IEnumerable<Blueprint> All => _blueprints.Values;
     public event Action Changed;
+    
+    
 
     
-    public int Deliver(Vector2I tile, ItemInfo item, int count)
+    public int Deliver(Vector2I tile, ItemInfo item, int count, BuildLayer layer)
     {
-        Blueprint blueprint = Get(tile);
+        Blueprint blueprint = Get(tile, layer);
         if (blueprint == null)
         {
             return count;
@@ -26,9 +28,9 @@ public class BlueprintGrid
         return left;
     }
     
-    public void AddWork(Vector2I tile, float seconds)
+    public void AddWork(Vector2I tile, float seconds, BuildLayer layer)
     {
-        Blueprint blueprint = Get(tile);
+        Blueprint blueprint = Get(tile, layer);
         if (blueprint == null)
         {
             return;
@@ -37,21 +39,21 @@ public class BlueprintGrid
         Changed?.Invoke();
     }
     
-    public void Place(StructureInfo info, Vector2I tile)
+    public void Place(IBuildable info, Vector2I tile)
     {
-        _blueprints[tile] = new Blueprint(info, tile);
+        _blueprints[(tile, info.Layer)] = new Blueprint(info, tile);
         Changed?.Invoke();
     }
 
-    public Blueprint Get(Vector2I tile)
+    public Blueprint Get(Vector2I tile, BuildLayer layer)
     {
-        _blueprints.TryGetValue(tile, out Blueprint blueprint);
+        _blueprints.TryGetValue((tile, layer), out Blueprint blueprint);
         return blueprint;
     }
 
-    public void Remove(Vector2I tile)
+    public void Remove(Vector2I tile, BuildLayer layer)
     {
-        if (_blueprints.Remove(tile))
+        if (_blueprints.Remove((tile, layer)))
         {
             Changed?.Invoke();
         }

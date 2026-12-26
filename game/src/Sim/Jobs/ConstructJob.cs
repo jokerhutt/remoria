@@ -16,20 +16,22 @@ public class ConstructJob : Job
 
     public Vector2I BlueprintTile { get; }
     public override Vector2I Target => BlueprintTile;
+    public BuildLayer Layer { get; }
     private ConstructStep _step = ConstructStep.GoToSite;
 
 
-    public ConstructJob(Vector2I blueprintTile)
+    public ConstructJob(Vector2I blueprintTile, BuildLayer layer)
     {
         BlueprintTile = blueprintTile;
+        Layer = layer;
     }
     
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
     {
-        Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
+        Blueprint blueprint = world.Blueprints.Get(BlueprintTile, Layer);
         if (blueprint == null)
         {
-            Fail(pawn, world);
+            Fail(pawn, world);   // cancelled
             return;
         }
 
@@ -46,12 +48,12 @@ public class ConstructJob : Job
             }
 
             float remaining = blueprint.Info.BuildTime - blueprint.WorkDone;
-            pawn.StartWork(remaining, delta => world.Blueprints.AddWork(BlueprintTile, delta));
+            pawn.StartWork(remaining, delta => world.Blueprints.AddWork(BlueprintTile, delta, Layer));
             _step = ConstructStep.Build;
         }
         else if (_step == ConstructStep.Build)
         {
-            world.CompleteBlueprint(BlueprintTile);   // pathfinder updates itself via the event
+            world.CompleteBlueprint(BlueprintTile, Layer);
             IsDone = true;
         }
     }

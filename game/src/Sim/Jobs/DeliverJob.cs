@@ -18,14 +18,16 @@ public class DeliverJob : Job
     
     public Vector2I BlueprintTile { get; }
     public override Vector2I Target => BlueprintTile;
+    public BuildLayer Layer { get; }
     public ItemInfo Item { get; }
     private Vector2I? _sourceTile;
     private DeliverStep _step = DeliverStep.GoToItem;
 
-    public DeliverJob(Vector2I blueprintTile, ItemInfo item)
+    public DeliverJob(Vector2I blueprintTile, BuildLayer layer, ItemInfo item)
     {
         BlueprintTile = blueprintTile;
         Item = item;
+        Layer = layer;
     }
 
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
@@ -35,7 +37,7 @@ public class DeliverJob : Job
             return;
         }
 
-        Blueprint blueprint = world.Blueprints.Get(BlueprintTile);
+        Blueprint blueprint = world.Blueprints.Get(BlueprintTile, Layer);
         if (blueprint == null)
         {
             pawn.DropAll(world);   // ! blueprint cancelled or finished
@@ -76,7 +78,7 @@ public class DeliverJob : Job
                 return;
             }
 
-            int left = world.Blueprints.Deliver(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count);
+            int left = world.Blueprints.Deliver(BlueprintTile, pawn.Carrying.Info, pawn.Carrying.Count, Layer);
             pawn.Carrying.Count = left;
             pawn.DropAll(world);   // drops leftovers, if any
             IsDone = true;
