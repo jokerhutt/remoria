@@ -308,6 +308,35 @@ layout_mode = 2
 [node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox"]
 layout_mode = 2
 
+[node name="SpeedBar" type="HBoxContainer" parent="CanvasLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -116.0
+offset_bottom = 40.0
+grow_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="PauseButton" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "||"
+
+[node name="Speed1Button" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "x1"
+
+[node name="Speed2Button" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "x2"
+
+[node name="Speed3Button" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "x3"
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("17_muem4")

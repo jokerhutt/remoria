@@ -15,6 +15,10 @@ using Remoria.View.UI;
 
 public partial class Main : Node2D
 {
+
+    private float _gameSpeed = 1f;
+    
+    
     private World _world;
     private Pathfinder _pathfinder;
     
@@ -38,11 +42,18 @@ public partial class Main : Node2D
 
     private ResourceListUI _resourceList;
 
+    public void SetGameSpeed(float speed)
+    {
+        _gameSpeed = speed;
+    }
+    
     public override void _Process(double delta)
     {
+        float simDelta = (float)delta * _gameSpeed;
+
         foreach (Pawn pawn in _world.Pawns)
         {
-            pawn.Update((float)delta, _world);
+            pawn.Update(simDelta, _world);
         }
         _jobSystem.Update();
     }
@@ -135,6 +146,11 @@ public partial class Main : Node2D
             _roomPlanRenderer.Attach(tool);
             _toolController.SetTool(tool);
         };
+        
+        GetNode<Button>("CanvasLayer/SpeedBar/PauseButton").Pressed += () => SetGameSpeed(0f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed1Button").Pressed += () => SetGameSpeed(1f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
 
         // Event Handleres
         _world.Structures.Changed += tile => _structureRenderer.Render(_world);
