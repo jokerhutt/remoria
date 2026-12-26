@@ -12,13 +12,11 @@ public class SelectTool : ITool
 {
 
     private readonly World _world;
-    private readonly Pathfinder _pathfinder;
     private readonly Action<Room> _onRoomClicked;
 
-    public SelectTool(World world, Pathfinder pathfinder, Action<Room> onRoomClicked)
+    public SelectTool(World world, Action<Room> onRoomClicked)
     {
         _world = world;
-        _pathfinder = pathfinder;
         _onRoomClicked = onRoomClicked;
     }
 
@@ -32,11 +30,6 @@ public class SelectTool : ITool
             _onRoomClicked(room);
             return;
         }
-        
-        // else
-        Pawn pawn = _world.Pawns[0];
-        List<Vector2I> path = _pathfinder.FindPath(pawn.Tile, tile);
-        pawn.SetPath(path);
     }
 
     public void OnDragEnd(Rect2I area)

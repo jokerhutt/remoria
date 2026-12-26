@@ -121,10 +121,10 @@ public partial class Main : Node2D
         // Init Tool Controller
 
         _toolController = GetNode<ToolController>("ToolController");
-        _toolController.Init(_world, _pathfinder, _terrain, openRoom);
+        _toolController.Init(_world, _terrain, openRoom);
         
         Button selectButton = GetNode<Button>("CanvasLayer/OrderBar/SelectButton");
-        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, _pathfinder, openRoom));
+        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, openRoom));
 
         Button chopButton = GetNode<Button>("CanvasLayer/OrderBar/ChopButton");
         chopButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Chop));
