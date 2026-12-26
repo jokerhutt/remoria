@@ -89,6 +89,11 @@ public class World
             for (int x = bounds.Position.X; x < bounds.End.X; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
+                
+                if (plan.Floor != null && (plan.Area.IsInside(tile) || plan.Doors.Contains(tile)))
+                {
+                    PlaceBlueprint(plan.Floor, tile);
+                }
 
                 if (plan.Doors.Contains(tile))
                 {

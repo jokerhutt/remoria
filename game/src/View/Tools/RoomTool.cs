@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Remoria.Sim;
+using Remoria.Sim.Floors;
 using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 
@@ -92,6 +93,18 @@ public class RoomTool : ITool
     public void SelectDoor()
     {
         Brush = RoomBrush.Door;
+    }
+
+    public void SelectFloor(FloorInfo floor)
+    {
+        if (Plan == null)
+        {
+            return;
+        }
+
+        Plan.Floor = floor;
+        PlanChanged?.Invoke();
+
     }
 
     public void SelectFurniture(StructureInfo furniture)

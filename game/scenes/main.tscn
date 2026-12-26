@@ -1,13 +1,14 @@
-[gd_scene load_steps=33 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=36 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
 [ext_resource type="Script" uid="uid://dj4yskpfbvmq2" path="res://src/Main.cs" id="1_tbgi4"]
 [ext_resource type="Script" uid="uid://7asj3hgn5a70" path="res://src/View/TerrainRenderer.cs" id="2_jyhfs"]
 [ext_resource type="Script" uid="uid://dfr003vo21wcq" path="res://src/View/CameraController.cs" id="3_tbgi4"]
-[ext_resource type="Script" uid="uid://ihea3h64h3dd" path="res://src/View/FloorRenderer.cs" id="4_jscy8"]
+[ext_resource type="Texture2D" uid="uid://cimcsq14tocen" path="res://assets/tiles/floors.png" id="4_jscy8"]
 [ext_resource type="Texture2D" uid="uid://wmbosf51o4a8" path="res://assets/tiles/structures.png" id="4_tefeu"]
 [ext_resource type="Script" uid="uid://wun4a8t3db7g" path="res://src/View/StructureRenderer.cs" id="5_o6xl0"]
+[ext_resource type="Script" uid="uid://ihea3h64h3dd" path="res://src/View/FloorRenderer.cs" id="5_pm3ni"]
 [ext_resource type="Texture2D" uid="uid://cjnpvds1amdyb" path="res://assets/tiles/items.png" id="6_85g3d"]
 [ext_resource type="Script" uid="uid://c1nd7220wppst" path="res://src/View/BlueprintRenderer.cs" id="6_dp3eg"]
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
@@ -30,6 +31,14 @@ texture = ExtResource("1_sugp2")
 
 [sub_resource type="TileSet" id="TileSet_o6xl0"]
 sources/0 = SubResource("TileSetAtlasSource_tefeu")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pm3ni"]
+texture = ExtResource("4_jscy8")
+0:0/0 = 0
+1:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_y6deb"]
+sources/0 = SubResource("TileSetAtlasSource_pm3ni")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_o6xl0"]
 texture = ExtResource("4_tefeu")
@@ -75,7 +84,8 @@ tile_set = SubResource("TileSet_o6xl0")
 script = ExtResource("2_jyhfs")
 
 [node name="FloorLayer" type="TileMapLayer" parent="."]
-script = ExtResource("4_jscy8")
+tile_set = SubResource("TileSet_y6deb")
+script = ExtResource("5_pm3ni")
 
 [node name="StructureLayer" type="TileMapLayer" parent="."]
 tile_set = SubResource("TileSet_tipki")
@@ -99,6 +109,7 @@ script = ExtResource("7_choun")
 texture_filter = 1
 script = ExtResource("12_0ld40")
 Structures = ExtResource("4_tefeu")
+Floors = ExtResource("4_jscy8")
 
 [node name="RoomHoverLayer" type="Node2D" parent="."]
 script = ExtResource("12_yc10j")
@@ -284,6 +295,9 @@ text = "Cons"
 [node name="CancelButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
 layout_mode = 2
 text = "Canc"
+
+[node name="FloorSelect" type="OptionButton" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
 
 [node name="WarehousePanel" type="PanelContainer" parent="CanvasLayer"]
 visible = false
