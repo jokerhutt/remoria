@@ -13,6 +13,7 @@ internal class StructureJson
     public HarvestJson Harvest { get; set; }
     public Dictionary<string, int> Cost { get; set; }
     public float BuildTime { get; set; }
+    public StorageJson Storage { get; set; }
     
     
 }

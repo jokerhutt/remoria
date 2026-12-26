@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
 using Remoria.Sim.Items;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 
 namespace Remoria.Sim.Defs;
@@ -21,6 +22,7 @@ public class DefLoader
 
         LoadItems(errors);
         LoadStructures(errors);
+        LoadRooms(errors);
 
         if (errors.Count > 0)
         {
@@ -130,9 +132,49 @@ public class DefLoader
                 continue;
             }
             
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, cost, json.BuildTime));
+            StorageInfo storage = null;
+            if (json.Storage != null)
+            {
+                if (json.Storage.Capacity <= 0)
+                {
+                    errors.Add($"{id}: storage capacity must be > 0");
+                    continue;
+                }
+                storage = new StorageInfo(json.Storage.Capacity);
+            }
+            
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, storage, cost, json.BuildTime));
         }
         
+    }
+    
+    private static void LoadRooms(List<string> errors)
+    {
+        string text = FileAccess.GetFileAsString("res://data/rooms.json");
+        Dictionary<string, RoomJson> raw = JsonSerializer.Deserialize<Dictionary<string, RoomJson>>(text, Options);
+
+        foreach (KeyValuePair<string, RoomJson> entry in raw)
+        {
+            string id = entry.Key;
+            RoomJson json = entry.Value;
+
+            List<StructureInfo> core = new List<StructureInfo>();
+            RoomTypeInfo room = new RoomTypeInfo(id, core);
+
+            foreach (string furnitureId in json.Core ?? new List<string>())
+            {
+                if (!StructureInfo.TryGet(furnitureId, out StructureInfo furniture))
+                {
+                    errors.Add($"{id}: core furniture \"{furnitureId}\" is not a structure");
+                    continue;
+                }
+                core.Add(furniture);
+                furniture.Room = room;
+                furniture.IsCore = true;
+            }
+
+            RoomTypeInfo.Register(room);
+        }
     }
 
 }

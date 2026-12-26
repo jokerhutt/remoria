@@ -58,7 +58,7 @@ public class JobSystem
             }
 
             ItemStack item = _world.Items.Get(tile);
-            Vector2I? target = _world.StorageService.FindStockpileTile(item.Info);
+            Vector2I? target = _world.StorageService.FindStorageTile(item.Info);
             if (target != null)
             {
                 GD.Print($"Added Job for {target.Value} at {tile}");

@@ -1,6 +1,6 @@
 namespace Remoria.Sim.Defs;
 
-public class ItemJson
+internal class ItemJson
 {
     public int StackSize { get; set; }
     public int[] Sprite { get; set; }

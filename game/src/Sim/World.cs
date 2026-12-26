@@ -5,6 +5,7 @@ using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Orders;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 
@@ -20,6 +21,7 @@ public class World
     public StructureGrid Structures { get; }
     public BlueprintGrid Blueprints { get; }
     public DesignationGrid Designations { get; }
+    public RoomGrid Rooms { get; }
     
     // Services
     
@@ -39,9 +41,10 @@ public class World
         Structures = new StructureGrid(Width, Height);
         Blueprints = new BlueprintGrid();
         Designations = new DesignationGrid(Structures);
+        Rooms = new RoomGrid();
         
         // services
-        StorageService = new StorageService(Items);
+        StorageService = new StorageService(Items, Structures, Rooms);
 
     }
 
@@ -64,6 +67,33 @@ public class World
         if (CanBuild(tile))
         {
             Blueprints.Place(info, tile);
+        }
+    }
+
+    public void ConstructRoom(RoomPlan plan, StructureInfo wall, StructureInfo door)
+    {
+        Rooms.Add(new Room(plan.Type, plan.Area));
+
+        Rect2I bounds = plan.Area.Bounds;
+        for (int y = bounds.Position.Y; y < bounds.End.Y; y++)
+        {
+            for (int x = bounds.Position.X; x < bounds.End.X; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+
+                if (plan.Doors.Contains(tile))
+                {
+                    PlaceBlueprint(door, tile);
+                }
+                else if (plan.Area.IsWall(tile))
+                {
+                    PlaceBlueprint(wall, tile);
+                }
+                else if (plan.Furniture.TryGetValue(tile, out StructureInfo furniture))
+                {
+                    PlaceBlueprint(furniture, tile);
+                }
+            }
         }
     }
     

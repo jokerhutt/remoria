@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Remoria.Sim;
 using Remoria.Sim.Defs;
@@ -5,6 +6,7 @@ using Remoria.Sim.Items;
 using Remoria.Sim.Jobs;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 using Remoria.Sim.Zones;
 using Remoria.View;
@@ -13,15 +15,26 @@ using Remoria.View.UI;
 
 public partial class Main : Node2D
 {
+
+    private float _gameSpeed = 1f;
+    
+    
     private World _world;
     private Pathfinder _pathfinder;
+    
     private TerrainRenderer _terrain;
     private StructureRenderer _structureRenderer;
     private ItemRenderer _itemRenderer;
     private PawnRenderer _pawnRenderer;
-    private ZoneRenderer _zoneRenderer;
     private HarvestMarkRenderer _harvestMarkRenderer;
     private BlueprintRenderer _blueprintRenderer;
+    
+    private RoomPlanPanel _roomPlanPanel;
+    private RoomPlanRenderer _roomPlanRenderer;
+    private RoomHoverRenderer _roomHoverRenderer;
+
+    private WarehousePanel _warehousePanel;
+    
 
     private JobSystem _jobSystem;
 
@@ -29,11 +42,18 @@ public partial class Main : Node2D
 
     private ResourceListUI _resourceList;
 
+    public void SetGameSpeed(float speed)
+    {
+        _gameSpeed = speed;
+    }
+    
     public override void _Process(double delta)
     {
+        float simDelta = (float)delta * _gameSpeed;
+
         foreach (Pawn pawn in _world.Pawns)
         {
-            pawn.Update((float)delta, _world);
+            pawn.Update(simDelta, _world);
         }
         _jobSystem.Update();
     }
@@ -43,6 +63,7 @@ public partial class Main : Node2D
         
         // Load JSON defs
         DefLoader.LoadAll();
+        GD.Print(StructureInfo.Get("crate").Room.Id);
         
         // Init World
         _world = new World(20, 20);
@@ -71,9 +92,6 @@ public partial class Main : Node2D
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);
 
-        _zoneRenderer = GetNode<ZoneRenderer>("ZoneLayer");
-        _zoneRenderer.Render(_world);
-
         _harvestMarkRenderer = GetNode<HarvestMarkRenderer>("HarvestMarkLayer");
         _harvestMarkRenderer.Render(_world);
 
@@ -83,13 +101,30 @@ public partial class Main : Node2D
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
         
+        _roomPlanPanel = GetNode<RoomPlanPanel>("CanvasLayer/RoomPlanPanel");
+        _roomPlanRenderer = GetNode<RoomPlanRenderer>("RoomPlanLayer");
+
+        _roomHoverRenderer = GetNode<RoomHoverRenderer>("RoomHoverLayer");
+        _roomHoverRenderer.Init(_world, _terrain);
+        
+        _warehousePanel = GetNode<WarehousePanel>("CanvasLayer/WarehousePanel");
+        _warehousePanel.Init(_world);
+        
+        Action<Room> openRoom = room =>
+        {
+            if (room.Storage != null)
+            {
+                _warehousePanel.Open(room);
+            }
+        };
+        
         // Init Tool Controller
 
         _toolController = GetNode<ToolController>("ToolController");
-        _toolController.Init(_world, _pathfinder, _terrain);
+        _toolController.Init(_world, _terrain, openRoom);
         
         Button selectButton = GetNode<Button>("CanvasLayer/OrderBar/SelectButton");
-        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, _pathfinder));
+        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, openRoom));
 
         Button chopButton = GetNode<Button>("CanvasLayer/OrderBar/ChopButton");
         chopButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Chop));
@@ -101,6 +136,21 @@ public partial class Main : Node2D
         SettingsMenu settingsMenu = GetNode<SettingsMenu>("CanvasLayer/SettingsMenu");
         Button settingsButton = GetNode<Button>("CanvasLayer/SettingsButton");
         settingsButton.Pressed += settingsMenu.Open;
+        
+        // Room Planner UI
+        Button warehouseButton = GetNode<Button>("CanvasLayer/OrderBar/WarehouseButton");
+        warehouseButton.Pressed += () =>
+        {
+            RoomTool tool = new RoomTool(_world, RoomTypeInfo.Get("warehouse"));
+            _roomPlanPanel.Attach(tool);
+            _roomPlanRenderer.Attach(tool);
+            _toolController.SetTool(tool);
+        };
+        
+        GetNode<Button>("CanvasLayer/SpeedBar/PauseButton").Pressed += () => SetGameSpeed(0f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed1Button").Pressed += () => SetGameSpeed(1f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
 
         // Event Handleres
         _world.Structures.Changed += tile => _structureRenderer.Render(_world);
@@ -137,12 +187,15 @@ public partial class Main : Node2D
         
         _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
         _world.Items.Add(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
-        _world.Items.Add(ItemInfo.Get("wood"), 5, new Vector2I(3, 14));
-        _world.Items.Add(ItemInfo.Get("stone"), 20, new Vector2I(2, 14));
+        _world.Items.Add(ItemInfo.Get("wood"), 40, new Vector2I(3, 13));
+        _world.Items.Add(ItemInfo.Get("wood"), 40, new Vector2I(3, 14));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 14));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 13));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(8, 13));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(1, 14));
         
-        _world.PlaceBlueprint(StructureInfo.Get("stone_wall"), new Vector2I(8, 8));
-
-        _world.StorageService.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
+        
+        
     }
     
 }
