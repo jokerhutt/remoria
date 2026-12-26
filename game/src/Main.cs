@@ -16,6 +16,7 @@ public partial class Main : Node2D
 {
     private World _world;
     private Pathfinder _pathfinder;
+    
     private TerrainRenderer _terrain;
     private StructureRenderer _structureRenderer;
     private ItemRenderer _itemRenderer;
@@ -23,6 +24,10 @@ public partial class Main : Node2D
     private ZoneRenderer _zoneRenderer;
     private HarvestMarkRenderer _harvestMarkRenderer;
     private BlueprintRenderer _blueprintRenderer;
+    
+    private RoomPlanPanel _roomPlanPanel;
+    private RoomPlanRenderer _roomPlanRenderer;
+    
 
     private JobSystem _jobSystem;
 
@@ -85,6 +90,9 @@ public partial class Main : Node2D
         _resourceList = GetNode<ResourceListUI>("CanvasLayer/ResourceList");
         _resourceList.Render(_world);
         
+        _roomPlanPanel = GetNode<RoomPlanPanel>("CanvasLayer/RoomPlanPanel");
+        _roomPlanRenderer = GetNode<RoomPlanRenderer>("RoomPlanLayer");
+        
         // Init Tool Controller
 
         _toolController = GetNode<ToolController>("ToolController");
@@ -103,6 +111,16 @@ public partial class Main : Node2D
         SettingsMenu settingsMenu = GetNode<SettingsMenu>("CanvasLayer/SettingsMenu");
         Button settingsButton = GetNode<Button>("CanvasLayer/SettingsButton");
         settingsButton.Pressed += settingsMenu.Open;
+        
+        // Room Planner UI
+        Button warehouseButton = GetNode<Button>("CanvasLayer/OrderBar/WarehouseButton");
+        warehouseButton.Pressed += () =>
+        {
+            RoomTool tool = new RoomTool(_world, RoomTypeInfo.Get("warehouse"));
+            _roomPlanPanel.Attach(tool);
+            _roomPlanRenderer.Attach(tool);
+            _toolController.SetTool(tool);
+        };
 
         // Event Handleres
         _world.Structures.Changed += tile => _structureRenderer.Render(_world);
@@ -139,16 +157,14 @@ public partial class Main : Node2D
         
         _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));
         _world.Items.Add(ItemInfo.Get("grain"), 20, new Vector2I(6, 14));
+        _world.Items.Add(ItemInfo.Get("wood"), 40, new Vector2I(3, 13));
         _world.Items.Add(ItemInfo.Get("wood"), 40, new Vector2I(3, 14));
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 14));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 13));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(8, 13));
+        _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(1, 14));
         
         _world.StorageService.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
-        
-        RoomPlan plan = new RoomPlan(RoomTypeInfo.Get("warehouse"), new RoomArea(new Rect2I(2, 6, 5, 4)));
-        plan.Doors.Add(new Vector2I(4, 9));
-        plan.Furniture[new Vector2I(3, 7)] = StructureInfo.Get("crate");
-        plan.Furniture[new Vector2I(4, 7)] = StructureInfo.Get("crate");
-        _world.ConstructRoom(plan, StructureInfo.Get("stone_wall"), StructureInfo.Get("wooden_door"));
         
     }
     

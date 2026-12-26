@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=31 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -13,11 +13,13 @@
 [ext_resource type="Script" uid="uid://bqd2qim3v6goe" path="res://src/View/HarvestMarkRenderer.cs" id="7_dp3eg"]
 [ext_resource type="Script" uid="uid://cki1c0rhskeo7" path="res://src/View/ZoneRenderer.cs" id="8_choun"]
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
+[ext_resource type="Script" uid="uid://bkbbqw6vq1cle" path="res://src/View/RoomPlanRenderer.cs" id="12_0ld40"]
 [ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
 [ext_resource type="Texture2D" uid="uid://by5hg4v0jtt2i" path="res://assets/tiles/ui.png" id="12_trceg"]
 [ext_resource type="Script" uid="uid://cwrksyd8bq7xo" path="res://src/View/UI/SettingsMenu.cs" id="15_jbj1t"]
 [ext_resource type="FontFile" uid="uid://gjk4bi1no5vd" path="res://assets/fonts/RVSTICA.ttf" id="15_jkv2x"]
 [ext_resource type="AudioStream" uid="uid://cbpobkny8cexy" path="res://assets/audio/music/village_theme.ogg" id="17_muem4"]
+[ext_resource type="Script" uid="uid://wn3voop6lbhn" path="res://src/View/UI/RoomPlanPanel.cs" id="19_gqmmt"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -32,6 +34,7 @@ texture = ExtResource("4_tefeu")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
+3:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_tipki"]
 sources/0 = SubResource("TileSetAtlasSource_o6xl0")
@@ -56,6 +59,10 @@ region = Rect2(16, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_a8y0u"]
 atlas = ExtResource("12_trceg")
 region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ld40"]
+atlas = ExtResource("12_trceg")
+region = Rect2(48, 0, 16, 16)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
@@ -85,6 +92,11 @@ script = ExtResource("7_choun")
 
 [node name="ZoneLayer" type="Node2D" parent="."]
 script = ExtResource("8_choun")
+
+[node name="RoomPlanLayer" type="Node2D" parent="."]
+texture_filter = 1
+script = ExtResource("12_0ld40")
+Structures = ExtResource("4_tefeu")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(152.6597, 153.33936)
@@ -130,6 +142,15 @@ custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Chop Trees"
 icon = SubResource("AtlasTexture_a8y0u")
+expand_icon = true
+
+[node name="WarehouseButton" type="Button" parent="CanvasLayer/OrderBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Chop Trees"
+text = "Warehouse"
+icon = SubResource("AtlasTexture_0ld40")
 expand_icon = true
 
 [node name="SettingsButton" type="Button" parent="CanvasLayer"]
@@ -198,6 +219,66 @@ text = "Audio: On"
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Resume"
+
+[node name="RoomPlanPanel" type="PanelContainer" parent="CanvasLayer"]
+visible = false
+custom_minimum_size = Vector2(200, 0)
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -23.5
+offset_bottom = 23.5
+grow_horizontal = 0
+grow_vertical = 2
+script = ExtResource("19_gqmmt")
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/RoomPlanPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="ResizeRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+
+[node name="WidthMinus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+layout_mode = 2
+text = "W-"
+
+[node name="WidthPlus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+layout_mode = 2
+text = "W+"
+
+[node name="HeightMinus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+layout_mode = 2
+text = "H-"
+
+[node name="HeightPlus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+layout_mode = 2
+text = "H+"
+
+[node name="DoorButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+text = "D"
+
+[node name="FurnitureRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+
+[node name="ConstructButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
+layout_mode = 2
+text = "Cons"
+
+[node name="CancelButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
+layout_mode = 2
+text = "Canc"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3

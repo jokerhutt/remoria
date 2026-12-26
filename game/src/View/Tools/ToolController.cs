@@ -26,6 +26,7 @@ public partial class ToolController : Node2D
 
     public void SetTool(ITool tool)
     {
+        tool?.Exit();
         _tool = tool;
         _dragging = false;
         QueueRedraw();

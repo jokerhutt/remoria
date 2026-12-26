@@ -23,4 +23,11 @@ public class RoomArea
         return Interior.HasPoint(tile);
     } 
     
+    public bool IsCorner(Vector2I tile)
+    {
+        bool edgeX = tile.X == Bounds.Position.X || tile.X == Bounds.End.X - 1;
+        bool edgeY = tile.Y == Bounds.Position.Y || tile.Y == Bounds.End.Y - 1;
+        return edgeX && edgeY;
+    }
+    
 }
