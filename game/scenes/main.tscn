@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=32 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -11,15 +11,16 @@
 [ext_resource type="Script" uid="uid://c1nd7220wppst" path="res://src/View/BlueprintRenderer.cs" id="6_dp3eg"]
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
 [ext_resource type="Script" uid="uid://bqd2qim3v6goe" path="res://src/View/HarvestMarkRenderer.cs" id="7_dp3eg"]
-[ext_resource type="Script" uid="uid://cki1c0rhskeo7" path="res://src/View/ZoneRenderer.cs" id="8_choun"]
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://bkbbqw6vq1cle" path="res://src/View/RoomPlanRenderer.cs" id="12_0ld40"]
 [ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
 [ext_resource type="Texture2D" uid="uid://by5hg4v0jtt2i" path="res://assets/tiles/ui.png" id="12_trceg"]
+[ext_resource type="Script" uid="uid://clyd8k7ra08ih" path="res://src/View/RoomHoverRenderer.cs" id="12_yc10j"]
 [ext_resource type="Script" uid="uid://cwrksyd8bq7xo" path="res://src/View/UI/SettingsMenu.cs" id="15_jbj1t"]
 [ext_resource type="FontFile" uid="uid://gjk4bi1no5vd" path="res://assets/fonts/RVSTICA.ttf" id="15_jkv2x"]
 [ext_resource type="AudioStream" uid="uid://cbpobkny8cexy" path="res://assets/audio/music/village_theme.ogg" id="17_muem4"]
 [ext_resource type="Script" uid="uid://wn3voop6lbhn" path="res://src/View/UI/RoomPlanPanel.cs" id="19_gqmmt"]
+[ext_resource type="Script" uid="uid://dawpf1h1q8bge" path="res://src/View/UI/WarehousePanel.cs" id="20_jscy8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -90,13 +91,13 @@ Icons = ExtResource("12_trceg")
 tile_set = SubResource("TileSet_eb6dy")
 script = ExtResource("7_choun")
 
-[node name="ZoneLayer" type="Node2D" parent="."]
-script = ExtResource("8_choun")
-
 [node name="RoomPlanLayer" type="Node2D" parent="."]
 texture_filter = 1
 script = ExtResource("12_0ld40")
 Structures = ExtResource("4_tefeu")
+
+[node name="RoomHoverLayer" type="Node2D" parent="."]
+script = ExtResource("12_yc10j")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(152.6597, 153.33936)
@@ -279,6 +280,33 @@ text = "Cons"
 [node name="CancelButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
 layout_mode = 2
 text = "Canc"
+
+[node name="WarehousePanel" type="PanelContainer" parent="CanvasLayer"]
+visible = false
+custom_minimum_size = Vector2(260, 0)
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+script = ExtResource("20_jscy8")
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/WarehousePanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3

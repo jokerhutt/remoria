@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Remoria.Sim;
 using Remoria.Sim.Defs;
@@ -26,6 +27,9 @@ public partial class Main : Node2D
     
     private RoomPlanPanel _roomPlanPanel;
     private RoomPlanRenderer _roomPlanRenderer;
+    private RoomHoverRenderer _roomHoverRenderer;
+
+    private WarehousePanel _warehousePanel;
     
 
     private JobSystem _jobSystem;
@@ -88,14 +92,28 @@ public partial class Main : Node2D
         
         _roomPlanPanel = GetNode<RoomPlanPanel>("CanvasLayer/RoomPlanPanel");
         _roomPlanRenderer = GetNode<RoomPlanRenderer>("RoomPlanLayer");
+
+        _roomHoverRenderer = GetNode<RoomHoverRenderer>("RoomHoverLayer");
+        _roomHoverRenderer.Init(_world, _terrain);
+        
+        _warehousePanel = GetNode<WarehousePanel>("CanvasLayer/WarehousePanel");
+        _warehousePanel.Init(_world);
+        
+        Action<Room> openRoom = room =>
+        {
+            if (room.Storage != null)
+            {
+                _warehousePanel.Open(room);
+            }
+        };
         
         // Init Tool Controller
 
         _toolController = GetNode<ToolController>("ToolController");
-        _toolController.Init(_world, _pathfinder, _terrain);
+        _toolController.Init(_world, _pathfinder, _terrain, openRoom);
         
         Button selectButton = GetNode<Button>("CanvasLayer/OrderBar/SelectButton");
-        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, _pathfinder));
+        selectButton.Pressed += () => _toolController.SetTool(new SelectTool(_world, _pathfinder, openRoom));
 
         Button chopButton = GetNode<Button>("CanvasLayer/OrderBar/ChopButton");
         chopButton.Pressed += () => _toolController.SetTool(new OrderTool(_world, OrderMode.Chop));
@@ -159,6 +177,8 @@ public partial class Main : Node2D
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 13));
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(8, 13));
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(1, 14));
+        
+        
         
     }
     

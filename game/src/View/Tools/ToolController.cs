@@ -1,6 +1,8 @@
+using System;
 using Godot;
 using Remoria.Sim;
 using Remoria.Sim.Pathfinding;
+using Remoria.Sim.Rooms;
 
 namespace Remoria.View.Orders;
 
@@ -16,11 +18,11 @@ public partial class ToolController : Node2D
     private Vector2I _dragStart;
     private Vector2I _dragEnd;
 
-    public void Init(World world, Pathfinder pathfinder, TileMapLayer grid)
+    public void Init(World world, Pathfinder pathfinder, TileMapLayer grid, Action<Room> onRoomClicked)
     {
         _world = world;
         _grid = grid;
-        _defaultTool = new SelectTool(world, pathfinder);
+        _defaultTool = new SelectTool(world, pathfinder, onRoomClicked);
         _tool = _defaultTool;
     }
 
