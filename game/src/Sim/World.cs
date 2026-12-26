@@ -44,7 +44,7 @@ public class World
         Rooms = new RoomGrid();
         
         // services
-        StorageService = new StorageService(Items);
+        StorageService = new StorageService(Items, Structures, Rooms);
 
     }
 

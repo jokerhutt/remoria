@@ -21,7 +21,6 @@ public partial class Main : Node2D
     private StructureRenderer _structureRenderer;
     private ItemRenderer _itemRenderer;
     private PawnRenderer _pawnRenderer;
-    private ZoneRenderer _zoneRenderer;
     private HarvestMarkRenderer _harvestMarkRenderer;
     private BlueprintRenderer _blueprintRenderer;
     
@@ -77,9 +76,6 @@ public partial class Main : Node2D
         // Init Pawn Render
         _pawnRenderer = GetNode<PawnRenderer>("Pawns");
         _pawnRenderer.Init(_world);
-
-        _zoneRenderer = GetNode<ZoneRenderer>("ZoneLayer");
-        _zoneRenderer.Render(_world);
 
         _harvestMarkRenderer = GetNode<HarvestMarkRenderer>("HarvestMarkLayer");
         _harvestMarkRenderer.Render(_world);
@@ -163,8 +159,6 @@ public partial class Main : Node2D
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(2, 13));
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(8, 13));
         _world.Items.Add(ItemInfo.Get("stone"), 40, new Vector2I(1, 14));
-        
-        _world.StorageService.Stockpiles.Add(new Stockpile(new Rect2I(2, 2, 4, 3)));
         
     }
     

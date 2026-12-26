@@ -60,7 +60,7 @@ public class HaulJob : Job
             }
 
             // some is left over: find the next stockpile tile with room
-            Vector2I? next = world.StorageService.FindStockpileTile(pawn.Carrying.Info);
+            Vector2I? next = world.StorageService.FindStorageTile(pawn.Carrying.Info);
             if (next != null)
             {
                 TargetTile = next.Value;   // walks there next frame
