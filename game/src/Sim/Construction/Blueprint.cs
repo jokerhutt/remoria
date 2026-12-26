@@ -7,7 +7,7 @@ namespace Remoria.Sim.Construction;
 
 public class Blueprint
 {
-    public StructureInfo Info { get; }
+    public IBuildable Info { get; }
     public Vector2I Tile { get; }
     public Dictionary<ItemInfo, int> Delivered { get; } = new Dictionary<ItemInfo, int>();
     
@@ -15,7 +15,7 @@ public class Blueprint
 
     public float BuildProgress => Info.BuildTime > 0f ? Mathf.Min(WorkDone / Info.BuildTime, 1f) : 1f;
 
-    public Blueprint(StructureInfo info, Vector2I tile)
+    public Blueprint(IBuildable info, Vector2I tile)
     {
         Info = info;
         Tile = tile;

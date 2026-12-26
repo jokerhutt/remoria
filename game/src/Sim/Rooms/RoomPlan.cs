@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Floors;
 using Remoria.Sim.Structures;
 
 namespace Remoria.Sim.Rooms;
@@ -9,6 +10,7 @@ public class RoomPlan
     public RoomTypeInfo Type { get; }
     public RoomArea Area { get; private set; }
     public HashSet<Vector2I> Doors { get; } = new HashSet<Vector2I>();
+    public FloorInfo Floor { get; set; }
     public Dictionary<Vector2I, StructureInfo> Furniture { get; } = new Dictionary<Vector2I, StructureInfo>();
     
     public bool CanConstruct => Problem() == null;

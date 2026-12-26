@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Rooms;
 
 namespace Remoria.Sim.Structures;
 
-public class StructureInfo
+public class StructureInfo : IBuildable
 {
     public string Id { get;  }
     public StructureKind Kind { get; }
@@ -21,6 +22,8 @@ public class StructureInfo
     public Dictionary<ItemInfo, int> Cost { get; }
     public float BuildTime { get; }
     public StorageInfo Storage { get; }
+
+    public BuildLayer Layer => BuildLayer.Structure;
 
     public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime)
     {

@@ -8,6 +8,7 @@ namespace Remoria.View;
 public partial class RoomPlanRenderer : Node2D
 {
     [Export] public Texture2D Structures;
+    [Export] public Texture2D Floors;
 
     private static readonly Color Ghost = new Color(1f, 1f, 1f, 0.45f);
     private static readonly Color InsideTint = new Color(0.4f, 0.7f, 1f, 0.15f);
@@ -32,6 +33,19 @@ public partial class RoomPlanRenderer : Node2D
         int size = ViewConstants.TileSize;
         Rect2I interior = plan.Area.Interior;
         DrawRect(new Rect2(interior.Position * size, interior.Size * size), InsideTint);
+        
+        if (plan.Floor != null)
+        {
+            Rect2 floorSource = new Rect2(plan.Floor.Sprite * size, new Vector2(size, size));
+            for (int y = interior.Position.Y; y < interior.End.Y; y++)
+            {
+                for (int x = interior.Position.X; x < interior.End.X; x++)
+                {
+                    Rect2 dest = new Rect2(new Vector2I(x, y) * size, new Vector2(size, size));
+                    DrawTextureRectRegion(Floors, dest, floorSource, Ghost);
+                }
+            }
+        }
 
         Rect2I bounds = plan.Area.Bounds;
         for (int y = bounds.Position.Y; y < bounds.End.Y; y++)

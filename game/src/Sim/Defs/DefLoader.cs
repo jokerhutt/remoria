@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
+using Remoria.Sim.Floors;
 using Remoria.Sim.Items;
 using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
@@ -21,6 +22,7 @@ public class DefLoader
         List<string> errors = new List<string>();
 
         LoadItems(errors);
+        LoadFloors(errors);
         LoadStructures(errors);
         LoadRooms(errors);
 
@@ -59,6 +61,53 @@ public class DefLoader
             
         }
         
+    }
+    
+    private static void LoadFloors(List<string> errors)
+    {
+        string text = FileAccess.GetFileAsString("res://data/floors.json");
+        Dictionary<string, FloorJson> raw = JsonSerializer.Deserialize<Dictionary<string, FloorJson>>(text, Options);
+
+        foreach (KeyValuePair<string, FloorJson> entry in raw)
+        {
+            string id = entry.Key;
+            FloorJson json = entry.Value;
+
+            if (json.Sprite == null || json.Sprite.Length != 2)
+            {
+                errors.Add($"{id}: sprite must be [column, row]");
+                continue;
+            }
+
+            if (json.MoveCost <= 0)
+            {
+                errors.Add($"{id}: moveCost must be > 0");
+                continue;
+            }
+
+            Dictionary<ItemInfo, int> cost = new Dictionary<ItemInfo, int>();
+            if (json.Cost != null)
+            {
+                foreach (KeyValuePair<string, int> pair in json.Cost)
+                {
+                    if (!ItemInfo.TryGet(pair.Key, out ItemInfo item))
+                    {
+                        errors.Add($"{id}: cost item \"{pair.Key}\" is not an item");
+                        continue;
+                    }
+                    cost[item] = pair.Value;
+                }
+            }
+
+            if (cost.Count > 0 && json.BuildTime <= 0)
+            {
+                errors.Add($"{id}: has a cost but buildTime must be > 0");
+                continue;
+            }
+
+            Vector2I sprite = new Vector2I(json.Sprite[0], json.Sprite[1]);
+            FloorInfo.Register(new FloorInfo(id, sprite, json.MoveCost, cost, json.BuildTime));
+        }
     }
 
     private static void LoadStructures(List<string> errors)

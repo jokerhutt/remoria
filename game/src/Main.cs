@@ -28,6 +28,7 @@ public partial class Main : Node2D
     private PawnRenderer _pawnRenderer;
     private HarvestMarkRenderer _harvestMarkRenderer;
     private BlueprintRenderer _blueprintRenderer;
+    private FloorRenderer _floorRenderer;
     
     private RoomPlanPanel _roomPlanPanel;
     private RoomPlanRenderer _roomPlanRenderer;
@@ -79,6 +80,10 @@ public partial class Main : Node2D
         // Init Terrain Render
         _terrain = GetNode<TerrainRenderer>("TerrainLayer");
         _terrain.Render(_world);
+        
+        // Init Floor Render
+        _floorRenderer = GetNode<FloorRenderer>("FloorLayer");
+        _floorRenderer.Render(_world);
 
         // Init Structure Render
         _structureRenderer = GetNode<StructureRenderer>("StructureLayer");
@@ -153,6 +158,9 @@ public partial class Main : Node2D
         GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
 
         // Event Handleres
+        
+        _world.Floors.Changed += tile => _floorRenderer.Render(_world);
+        
         _world.Structures.Changed += tile => _structureRenderer.Render(_world);
 
         _world.Blueprints.Changed += () => _blueprintRenderer.Render(_world);

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using Remoria.Sim.Floors;
 using Remoria.Sim.Structures;
 using Remoria.View.Orders;
 
@@ -11,6 +13,8 @@ public partial class RoomPlanPanel : PanelContainer
     private Label _title;
     private HBoxContainer _furnitureRow;
     private Button _constructButton;
+    private OptionButton _floorSelect;
+    private readonly List<FloorInfo> _floorOptions = new List<FloorInfo>();
 
     public override void _Ready()
     {
@@ -25,12 +29,28 @@ public partial class RoomPlanPanel : PanelContainer
         _constructButton = GetNode<Button>("VBox/ActionRow/ConstructButton");
         _constructButton.Pressed += () => _tool?.Construct();
         GetNode<Button>("VBox/ActionRow/CancelButton").Pressed += () => _tool?.Cancel();
+        
+        _floorSelect = GetNode<OptionButton>("VBox/FloorSelect");
+        _floorSelect.ItemSelected += index => _tool?.SelectFloor(_floorOptions[(int)index]);
+        
     }
     
     public void Attach(RoomTool tool)
     {
         _tool = tool;
         _tool.PlanChanged += Refresh;
+        
+        if (_floorOptions.Count == 0)
+        {
+            _floorOptions.Add(null);
+            _floorSelect.AddItem("No floor");
+            foreach (FloorInfo floor in FloorInfo.All)
+            {
+                _floorOptions.Add(floor);
+                _floorSelect.AddItem(floor.Id);
+            }
+        }
+        
         Refresh();
     }
 
@@ -41,7 +61,7 @@ public partial class RoomPlanPanel : PanelContainer
         {
             return;
         }
-
+        _floorSelect.Select(_floorOptions.IndexOf(_tool.Plan.Floor));
         _title.Text = _tool.Plan.Type.Id;
 
         foreach (Node child in _furnitureRow.GetChildren())
@@ -54,6 +74,7 @@ public partial class RoomPlanPanel : PanelContainer
             button.Pressed += () => _tool.SelectFurniture(furniture);
             _furnitureRow.AddChild(button);
         }
+        
         
         string problem = _tool.Plan.Problem();
         _constructButton.Disabled = problem != null;

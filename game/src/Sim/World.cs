@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Construction;
+using Remoria.Sim.Floors;
 using Remoria.Sim.Items;
 using Remoria.Sim.Orders;
 using Remoria.Sim.Pawns;
@@ -18,6 +19,7 @@ public class World
     
     // Grids
     public ItemGrid Items { get; }
+    public FloorGrid Floors { get; }
     public StructureGrid Structures { get; }
     public BlueprintGrid Blueprints { get; }
     public DesignationGrid Designations { get; }
@@ -38,6 +40,7 @@ public class World
 
         // grid dbs
         Items = new ItemGrid();
+        Floors = new FloorGrid(Width, Height);
         Structures = new StructureGrid(Width, Height);
         Blueprints = new BlueprintGrid();
         Designations = new DesignationGrid(Structures);
@@ -55,16 +58,22 @@ public class World
         return pawn;
     }
     
-    public bool CanBuild(Vector2I tile)
+    public bool CanBuild(IBuildable info, Vector2I tile)
     {
-        return InBounds(tile)
-               && Structures.Get(tile) == null
-               && Blueprints.Get(tile) == null;
+        if (!InBounds(tile) || Blueprints.Get(tile, info.Layer) != null)
+        {
+            return false;
+        }
+        if (info.Layer == BuildLayer.Floor)
+        {
+            return Floors.Get(tile) == null;
+        }
+        return Structures.Get(tile) == null;
     }
     
-    public void PlaceBlueprint(StructureInfo info, Vector2I tile)
+    public void PlaceBlueprint(IBuildable info, Vector2I tile)
     {
-        if (CanBuild(tile))
+        if (CanBuild(info, tile))
         {
             Blueprints.Place(info, tile);
         }
@@ -80,6 +89,11 @@ public class World
             for (int x = bounds.Position.X; x < bounds.End.X; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
+                
+                if (plan.Floor != null && (plan.Area.IsInside(tile) || plan.Doors.Contains(tile)))
+                {
+                    PlaceBlueprint(plan.Floor, tile);
+                }
 
                 if (plan.Doors.Contains(tile))
                 {
@@ -97,16 +111,23 @@ public class World
         }
     }
     
-    public void CompleteBlueprint(Vector2I tile)
+    public void CompleteBlueprint(Vector2I tile, BuildLayer layer)
     {
-        Blueprint blueprint = Blueprints.Get(tile);
+        Blueprint blueprint = Blueprints.Get(tile, layer);
         if (blueprint == null)
         {
             return;
         }
 
-        Blueprints.Remove(tile);
-        Structures.Place(blueprint.Info, tile);
+        Blueprints.Remove(tile, layer);
+        if (blueprint.Info is FloorInfo floor)
+        {
+            Floors.Place(floor, tile);
+        }
+        else if (blueprint.Info is StructureInfo structure)
+        {
+            Structures.Place(structure, tile);
+        }
     }
     
     public bool IsWalkable(Vector2I tile)
