@@ -26,8 +26,8 @@ public class RoomStorage
                 others += pair.Value;
             }
 
-            Allocation[item] = Mathf.Clamp(crates, 0, crateCount - others);
         }
+        Allocation[item] = Mathf.Clamp(crates, 0, crateCount - others);
 
     }
     
