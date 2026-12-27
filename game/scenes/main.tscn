@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=39 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -14,7 +14,6 @@
 [ext_resource type="Script" uid="uid://cfn2lcuj63tmm" path="res://src/View/ItemRenderer.cs" id="7_choun"]
 [ext_resource type="Script" uid="uid://bqd2qim3v6goe" path="res://src/View/HarvestMarkRenderer.cs" id="7_dp3eg"]
 [ext_resource type="Script" uid="uid://cwixonjlxeusd" path="res://src/View/CrateContentsRenderer.cs" id="11_y6deb"]
-[ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/ResourceListUI.cs" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://bkbbqw6vq1cle" path="res://src/View/RoomPlanRenderer.cs" id="12_0ld40"]
 [ext_resource type="Script" uid="uid://ckj8fnvcaskkv" path="res://src/View/Tools/ToolController.cs" id="12_eb6dy"]
 [ext_resource type="Texture2D" uid="uid://by5hg4v0jtt2i" path="res://assets/tiles/ui.png" id="12_trceg"]
@@ -23,6 +22,7 @@
 [ext_resource type="FontFile" uid="uid://gjk4bi1no5vd" path="res://assets/fonts/RVSTICA.ttf" id="15_jkv2x"]
 [ext_resource type="AudioStream" uid="uid://cbpobkny8cexy" path="res://assets/audio/music/village_theme.ogg" id="17_muem4"]
 [ext_resource type="Script" uid="uid://wn3voop6lbhn" path="res://src/View/UI/RoomPlanPanel.cs" id="19_gqmmt"]
+[ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/UI/ResourceListUI.cs" id="19_y6deb"]
 [ext_resource type="Script" uid="uid://dawpf1h1q8bge" path="res://src/View/UI/WarehousePanel.cs" id="20_jscy8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
@@ -75,6 +75,25 @@ region = Rect2(0, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_0ld40"]
 atlas = ExtResource("12_trceg")
 region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="Theme" id="Theme_warehouse"]
+default_font_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warehouse"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.109804, 0.101961, 0.121569, 0.901961)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.705882, 0.505882, 0.290196, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
@@ -131,10 +150,12 @@ script = ExtResource("12_eb6dy")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
-[node name="ResourceList" type="Label" parent="CanvasLayer"]
+[node name="ResourceList" type="GridContainer" parent="CanvasLayer"]
 offset_right = 40.0
 offset_bottom = 23.0
-script = ExtResource("11_ya4ey")
+theme_override_constants/h_separation = 16
+columns = 5
+script = ExtResource("19_y6deb")
 
 [node name="OrderBar" type="HBoxContainer" parent="CanvasLayer"]
 custom_minimum_size = Vector2(0, 32)
@@ -243,93 +264,187 @@ text = "Resume"
 
 [node name="RoomPlanPanel" type="PanelContainer" parent="CanvasLayer"]
 visible = false
-custom_minimum_size = Vector2(200, 0)
-anchors_preset = 6
+custom_minimum_size = Vector2(520, 0)
+anchors_preset = 3
 anchor_left = 1.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -23.5
-offset_bottom = 23.5
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = -12.0
+offset_bottom = -12.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
+theme = SubResource("Theme_warehouse")
+theme_override_styles/panel = SubResource("StyleBoxFlat_warehouse")
 script = ExtResource("19_gqmmt")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/RoomPlanPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
 layout_mode = 2
-horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("15_jkv2x")
+theme_override_font_sizes/font_size = 32
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/RoomPlanPanel/VBox"]
+layout_mode = 2
+
+[node name="SizeLabel" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Size"
 
 [node name="ResizeRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="WidthMinus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "W-"
+size_flags_horizontal = 3
+text = "Width -"
 
 [node name="WidthPlus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "W+"
+size_flags_horizontal = 3
+text = "Width +"
 
 [node name="HeightMinus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "H-"
+size_flags_horizontal = 3
+text = "Height -"
 
 [node name="HeightPlus" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ResizeRow"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "H+"
+size_flags_horizontal = 3
+text = "Height +"
+
+[node name="DoorLabel" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Doors"
 
 [node name="DoorButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "D"
+text = "Place doors"
+
+[node name="FloorLabel" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Floor"
+
+[node name="FloorSelect" type="OptionButton" parent="CanvasLayer/RoomPlanPanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+
+[node name="FurnitureLabel" type="Label" parent="CanvasLayer/RoomPlanPanel/VBox"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Furniture"
 
 [node name="FurnitureRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/RoomPlanPanel/VBox"]
 layout_mode = 2
 
 [node name="ActionRow" type="HBoxContainer" parent="CanvasLayer/RoomPlanPanel/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="ConstructButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Cons"
+size_flags_horizontal = 3
+text = "Construct"
 
 [node name="CancelButton" type="Button" parent="CanvasLayer/RoomPlanPanel/VBox/ActionRow"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Canc"
-
-[node name="FloorSelect" type="OptionButton" parent="CanvasLayer/RoomPlanPanel/VBox"]
-layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
 
 [node name="WarehousePanel" type="PanelContainer" parent="CanvasLayer"]
 visible = false
-custom_minimum_size = Vector2(260, 0)
-anchors_preset = 6
+custom_minimum_size = Vector2(520, 0)
+anchors_preset = 3
 anchor_left = 1.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -40.0
-offset_top = -20.0
-offset_bottom = 20.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = -12.0
+offset_bottom = -12.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
+theme = SubResource("Theme_warehouse")
+theme_override_styles/panel = SubResource("StyleBoxFlat_warehouse")
 script = ExtResource("20_jscy8")
+ItemsTexture = ExtResource("6_85g3d")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/WarehousePanel"]
 layout_mode = 2
+theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="Header" type="HBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
 layout_mode = 2
 
-[node name="Rows" type="VBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="Title" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("15_jkv2x")
+theme_override_font_sizes/font_size = 32
+text = "Warehouse"
+
+[node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="Workers" type="HBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
 layout_mode = 2
 
-[node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="WorkersLabel" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Workers"
+
+[node name="Minus" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Plus" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "+"
+
+[node name="CrateStats" type="Label" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="Items" type="GridContainer" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 2
 
 [node name="SpeedBar" type="HBoxContainer" parent="CanvasLayer"]
 anchors_preset = 1
