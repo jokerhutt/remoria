@@ -97,26 +97,6 @@ public class Pawn
         _onWork = null;
     }
     
-    public bool Drop(World world, Vector2I tile)
-    {
-        if (Carrying == null)
-        {
-            return true;
-        }
-
-        int left = world.Items.Add(Carrying.Info, Carrying.Count, tile);
-
-        if (left == 0)
-        {
-            Carrying = null;
-            return true;
-        }
-
-        Carrying.Count = left;
-        return false;
-
-    }
-    
     public void DropAll(World world)
     {
         if (Carrying != null && Carrying.Count > 0)
@@ -125,24 +105,6 @@ public class Pawn
         }
         Carrying = null;
     } 
-
-    public bool PickUp(World world, Vector2I tile, int max)
-    {
-        if (Carrying != null)
-        {
-            return false;
-        }
-
-        ItemStack item = world.Items.Get(tile);
-        if (item == null)
-        {
-            return false;
-        }
-
-        Carrying = world.Items.Take(tile, Mathf.Min(max, item.Count));
-        return true;
-
-    }
 
     public void Update(float delta, World world)
     {

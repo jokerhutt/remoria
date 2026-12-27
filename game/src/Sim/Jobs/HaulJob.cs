@@ -52,24 +52,27 @@ public class HaulJob : Job
             {
                 return;
             }
-            
-            if (pawn.Drop(world, TargetTile))
+
+            // put it in the crate
+            int left = world.StorageService.Deposit(TargetTile, pawn.Carrying.Info, pawn.Carrying.Count);
+            if (left == 0)
             {
+                pawn.Carrying = null;
                 IsDone = true;
                 return;
             }
+            pawn.Carrying.Count = left;
 
-            // some is left over: find the next stockpile tile with room
+            // didn't all fit: try another crate for the same item
             Vector2I? next = world.StorageService.FindStorageTile(pawn.Carrying.Info);
             if (next != null)
             {
-                TargetTile = next.Value;   // walks there next frame
+                TargetTile = next.Value;
             }
             else
             {
-                Fail(pawn, world);
+                Fail(pawn, world);   // no room anywhere: drop the rest nearby
             }
-            
         }
     }
 }

@@ -46,16 +46,9 @@ public class ItemGrid
         return count - added;
     } 
     
-    public Vector2I? Find(ItemInfo info)
+    public List<Vector2I> GetLooseItemTiles()
     {
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items)
-        {
-            if (pair.Value.Info == info)
-            {
-                return pair.Key;
-            }
-        }
-        return null;
+        return new List<Vector2I>(_items.Keys);
     }
     
     public Vector2I? FindNearest(ItemInfo info, Vector2I from)

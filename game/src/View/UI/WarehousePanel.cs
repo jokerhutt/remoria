@@ -71,7 +71,7 @@ public partial class WarehousePanel : PanelContainer
 
             slider.ValueChanged += value =>
             {
-                _room.Storage.Set(item, (int)value, _crateCount);
+                _world.SetAllocation(_room, item, (int)value);
                 Refresh();
             };
 

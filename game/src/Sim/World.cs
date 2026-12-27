@@ -111,6 +111,32 @@ public class World
         }
     }
     
+    public void SetAllocation(Room room, ItemInfo item, int crates)
+    {
+        StorageService.SetAllocation(room, item, crates);
+        EjectUnassigned(room);
+    }
+    
+    private void EjectUnassigned(Room room)
+    {
+        Dictionary<Vector2I, ItemInfo> assignments = StorageService.GetCrateAssignments(room);
+
+        foreach (Vector2I crate in StorageService.GetCrates(room))
+        {
+            ItemStack stack = StorageService.GetContents(crate);
+            if (stack == null)
+            {
+                continue;
+            }
+
+            assignments.TryGetValue(crate, out ItemInfo assigned);
+            if (assigned != stack.Info)
+            {
+                DropNearby(StorageService.Withdraw(crate, stack.Count), crate);
+            }
+        }
+    }
+    
     public void CompleteBlueprint(Vector2I tile, BuildLayer layer)
     {
         Blueprint blueprint = Blueprints.Get(tile, layer);
@@ -179,6 +205,38 @@ public class World
             }
         }
         return null;
+    }
+    
+    public Vector2I? FindNearestSource(ItemInfo info, Vector2I from, out bool inCrate)
+    {
+        Vector2I? ground = Items.FindNearest(info, from);
+        Vector2I? crate = StorageService.FindNearestContents(info, from);
+
+        inCrate = false;
+        if (ground == null)
+        {
+            inCrate = crate != null;
+            return crate;
+        }
+        if (crate == null)
+        {
+            return ground;
+        }
+
+        float groundDistance = ((Vector2)(ground.Value - from)).Length();
+        float crateDistance = ((Vector2)(crate.Value - from)).Length();
+        inCrate = crateDistance < groundDistance;
+        return inCrate ? crate : ground;
+    }
+    
+    public ItemStack TakeFromSource(Vector2I tile, bool inCrate, ItemInfo info, int count)
+    {
+        ItemStack stack = inCrate ? StorageService.GetContents(tile) : Items.Get(tile);
+        if (stack == null || stack.Info != info)
+        {
+            return null;   // it's gone or changed
+        }
+        return inCrate ? StorageService.Withdraw(tile, count) : Items.Take(tile, count);
     }
     
     public void DropNearby(ItemStack stack, Vector2I center)

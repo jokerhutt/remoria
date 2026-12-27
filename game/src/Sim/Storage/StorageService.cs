@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Items;
@@ -8,9 +9,13 @@ namespace Remoria.Sim.Zones;
 
 public class StorageService
 {
-    private readonly ItemGrid _items;
+    private readonly ItemGrid _items; // loose items
     private readonly StructureGrid _structures;
     private readonly RoomGrid _rooms;
+    
+    private readonly Dictionary<Vector2I, ItemStack> _contents = new Dictionary<Vector2I, ItemStack>(); // stored items
+    
+    public event Action Changed;
     
     public StorageService(ItemGrid items, StructureGrid structures, RoomGrid rooms) 
     {
@@ -19,18 +24,67 @@ public class StorageService
         _rooms = rooms;
     }
     
-    public List<Vector2I> GetLooseItemTiles()
+    public ItemStack GetContents(Vector2I crate)
     {
-        List<Vector2I> loose = new List<Vector2I>();
-
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items.All)
+        _contents.TryGetValue(crate, out ItemStack stack);
+        return stack;
+    }
+    
+    public IEnumerable<KeyValuePair<Vector2I, ItemStack>> AllContents => _contents;
+    
+    public int GetCapacity(Vector2I crate)
+    {
+        Structure structure = _structures.Get(crate);
+        if (structure == null || structure.Info.Storage == null)
         {
-            if (!IsStored(pair.Key, pair.Value.Info))
-            {
-                loose.Add(pair.Key);
-            }
+            return 0;
         }
-        return loose;
+        return structure.Info.Storage.Capacity;
+    }
+    
+    public int Deposit(Vector2I crate, ItemInfo item, int count)
+    {
+        ItemStack existing = GetContents(crate);
+        if (existing != null && existing.Info != item)
+        {
+            return count;   // crate holds something else
+        }
+
+        int stored = existing == null ? 0 : existing.Count;
+        int added = Math.Min(count, GetCapacity(crate) - stored);
+        if (added <= 0)
+        {
+            return count;
+        }
+
+        if (existing == null)
+        {
+            _contents[crate] = new ItemStack(item, added);
+        }
+        else
+        {
+            existing.Count += added;
+        }
+        Changed?.Invoke();
+        return count - added;
+    }
+    
+    public ItemStack Withdraw(Vector2I crate, int count)
+    {
+        ItemStack existing = GetContents(crate);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        int taken = Math.Min(count, existing.Count);
+        existing.Count -= taken;
+        if (existing.Count == 0)
+        {
+            _contents.Remove(crate);
+        }
+        Changed?.Invoke();
+        return new ItemStack(existing.Info, taken);
     }
     
     public Vector2I? FindStorageTile(ItemInfo info)
@@ -44,16 +98,21 @@ public class StorageService
                     continue;
                 }
 
-                ItemStack existing = _items.Get(crate.Key);
-                int capacity = _structures.Get(crate.Key).Info.Storage.Capacity;
-
-                if (existing == null || (existing.Info == info && existing.Count < capacity))
+                ItemStack existing = GetContents(crate.Key);
+                int stored = existing == null ? 0 : existing.Count;
+                if (stored < GetCapacity(crate.Key))
                 {
                     return crate.Key;
                 }
             }
         }
         return null;
+    }
+    
+    public void SetAllocation(Room room, ItemInfo item, int crates)
+    {
+        room.Storage.Set(item, crates, GetCrates(room).Count);
+        Changed?.Invoke();
     }
     
     public List<Vector2I> GetCrates(Room room)
@@ -102,30 +161,34 @@ public class StorageService
     public Dictionary<ItemInfo, int> GetTotals()
     {
         Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
-
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _items.All)
+        foreach (ItemStack stack in _contents.Values)
         {
-            if (!IsStored(pair.Key, pair.Value.Info))
-            {
-                continue;
-            }
-
-            totals.TryGetValue(pair.Value.Info, out int current);
-            totals[pair.Value.Info] = current + pair.Value.Count;
+            totals.TryGetValue(stack.Info, out int current);
+            totals[stack.Info] = current + stack.Count;
         }
         return totals;
     }
     
-    public bool IsStored(Vector2I tile, ItemInfo item)
+    public Vector2I? FindNearestContents(ItemInfo info, Vector2I from)
     {
-        Room room = _rooms.Get(tile);
-        if (room == null)
-        {
-            return false;
-        }
+        Vector2I? best = null;
+        float bestDistance = float.MaxValue;
 
-        GetCrateAssignments(room).TryGetValue(tile, out ItemInfo assigned);
-        return assigned == item;
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in _contents)
+        {
+            if (pair.Value.Info != info)
+            {
+                continue;
+            }
+
+            float distance = ((Vector2)(pair.Key - from)).Length();
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = pair.Key;
+            }
+        }
+        return best;
     }
     
 }

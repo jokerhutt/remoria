@@ -21,6 +21,7 @@ public class DeliverJob : Job
     public BuildLayer Layer { get; }
     public ItemInfo Item { get; }
     private Vector2I? _sourceTile;
+    private bool _sourceInCrate;
     private DeliverStep _step = DeliverStep.GoToItem;
 
     public DeliverJob(Vector2I blueprintTile, BuildLayer layer, ItemInfo item)
@@ -29,6 +30,8 @@ public class DeliverJob : Job
         Item = item;
         Layer = layer;
     }
+    
+    
 
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
     {
@@ -47,28 +50,29 @@ public class DeliverJob : Job
 
         if (_step == DeliverStep.GoToItem)
         {
-            ItemStack pile = _sourceTile == null ? null : world.Items.Get(_sourceTile.Value);
-            
-            if (pile == null || pile.Info != Item)
+            if (_sourceTile == null)
             {
-                _sourceTile = world.Items.FindNearest(Item, pawn.Tile);
+                _sourceTile = world.FindNearestSource(Item, pawn.Tile, out _sourceInCrate);
                 if (_sourceTile == null)
                 {
-                    Fail(pawn, world);   // no wood anywhere
+                    Fail(pawn, world);   // none anywhere
                     return;
                 }
             }
-            
+
             if (!GoTo(pawn, _sourceTile.Value, world, pathfinder))
             {
                 return;
             }
 
-            if (!pawn.PickUp(world, _sourceTile.Value, blueprint.Needed(Item)))
+            ItemStack taken = world.TakeFromSource(_sourceTile.Value, _sourceInCrate, Item, blueprint.Needed(Item));
+            if (taken == null)
             {
-                Fail(pawn, world);
+                _sourceTile = null;
                 return;
             }
+
+            pawn.Carrying = taken;
             _step = DeliverStep.GoToBlueprint;
         }
         else if (_step == DeliverStep.GoToBlueprint)
@@ -84,5 +88,7 @@ public class DeliverJob : Job
             IsDone = true;
         }
     }
+    
+
 
 }

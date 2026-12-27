@@ -29,6 +29,7 @@ public partial class Main : Node2D
     private HarvestMarkRenderer _harvestMarkRenderer;
     private BlueprintRenderer _blueprintRenderer;
     private FloorRenderer _floorRenderer;
+    private CrateContentsRenderer _crateContentsRenderer;
     
     private RoomPlanPanel _roomPlanPanel;
     private RoomPlanRenderer _roomPlanRenderer;
@@ -99,6 +100,10 @@ public partial class Main : Node2D
 
         _harvestMarkRenderer = GetNode<HarvestMarkRenderer>("HarvestMarkLayer");
         _harvestMarkRenderer.Render(_world);
+        
+        _crateContentsRenderer = GetNode<CrateContentsRenderer>("CrateContentsLayer");
+        _crateContentsRenderer.Render(_world);
+        _world.StorageService.Changed += () => _crateContentsRenderer.Render(_world);
 
         _blueprintRenderer = GetNode<BlueprintRenderer>("BlueprintLayer");
         _blueprintRenderer.Render(_world);
@@ -162,6 +167,8 @@ public partial class Main : Node2D
         _world.Floors.Changed += tile => _floorRenderer.Render(_world);
         
         _world.Structures.Changed += tile => _structureRenderer.Render(_world);
+        
+        _world.StorageService.Changed += () => _resourceList.Render(_world);
 
         _world.Blueprints.Changed += () => _blueprintRenderer.Render(_world);
 

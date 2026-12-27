@@ -50,7 +50,7 @@ public class JobSystem
     // One haul job per loose item outside a stockpile.
     private void CreateHaulJobs()
     {
-        foreach (Vector2I tile in _world.StorageService.GetLooseItemTiles())
+        foreach (Vector2I tile in _world.Items.GetLooseItemTiles())
         {
             if (HasJobFor<HaulJob>(tile))
             {
@@ -108,7 +108,7 @@ public class JobSystem
                     continue;
                 }
 
-                if (_world.Items.Find(item) != null)
+                if (_world.FindNearestSource(item, blueprint.Tile, out bool _) != null)
                 {
                     _jobs.Add(new DeliverJob(blueprint.Tile, blueprint.Info.Layer, item));
                     break;
