@@ -72,6 +72,17 @@ public class ItemGrid
         }
         return best;
     }
+    
+    public Dictionary<ItemInfo, int> GetTotals()
+    {
+        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
+        foreach (ItemStack stack in _items.Values)
+        {
+            totals.TryGetValue(stack.Info, out int current);
+            totals[stack.Info] = current + stack.Count;
+        }
+        return totals;
+    }
 
     public ItemStack Take(Vector2I tile, int count)
     {

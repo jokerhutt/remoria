@@ -70,7 +70,12 @@ public partial class RoomPlanPanel : PanelContainer
         }
         foreach (StructureInfo furniture in _tool.Plan.Type.Core)
         {
-            Button button = new Button { Text = furniture.Id };
+            Button button = new Button
+            {
+                Text = furniture.Id,
+                CustomMinimumSize = new Vector2(0, 36),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            };
             button.Pressed += () => _tool.SelectFurniture(furniture);
             _furnitureRow.AddChild(button);
         }

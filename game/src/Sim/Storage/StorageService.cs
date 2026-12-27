@@ -40,6 +40,20 @@ public class StorageService
         }
         return structure.Info.Storage.Capacity;
     }
+    
+    public Dictionary<ItemInfo, int> GetCapacities()
+    {
+        Dictionary<ItemInfo, int> capacities = new Dictionary<ItemInfo, int>();
+        foreach (Room room in _rooms.All)
+        {
+            foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+            {
+                capacities.TryGetValue(crate.Value, out int current);
+                capacities[crate.Value] = current + GetCapacity(crate.Key);
+            }
+        }
+        return capacities;
+    }
 
     // Returns how many didn't fit.
     public int PutInCrate(Vector2I crate, ItemInfo item, int count)
