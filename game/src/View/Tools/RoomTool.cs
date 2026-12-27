@@ -24,6 +24,7 @@ public class RoomTool : ITool
     public StructureInfo SelectedFurniture { get; private set; }
 
     public event Action PlanChanged;
+    public event Action Finished;
 
     public RoomTool(World world, RoomTypeInfo type)
     {
@@ -128,6 +129,7 @@ public class RoomTool : ITool
         _world.ConstructRoom(Plan, StructureInfo.Get("stone_wall"), StructureInfo.Get("wooden_door"));
         Plan = null;
         PlanChanged?.Invoke();
+        Finished?.Invoke();
     }
 
     public void Cancel()

@@ -155,6 +155,7 @@ public partial class Main : Node2D
             _roomPlanPanel.Attach(tool);
             _roomPlanRenderer.Attach(tool);
             _toolController.SetTool(tool);
+            tool.Finished += _toolController.ResetTool;
         };
         
         GetNode<Button>("CanvasLayer/SpeedBar/PauseButton").Pressed += () => SetGameSpeed(0f);
