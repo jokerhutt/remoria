@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=39 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -75,6 +75,25 @@ region = Rect2(0, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_0ld40"]
 atlas = ExtResource("12_trceg")
 region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warehouse"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.109804, 0.101961, 0.121569, 0.901961)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.705882, 0.505882, 0.290196, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_warehouse"]
+default_font_size = 20
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_tbgi4")
@@ -306,30 +325,76 @@ layout_mode = 2
 
 [node name="WarehousePanel" type="PanelContainer" parent="CanvasLayer"]
 visible = false
-custom_minimum_size = Vector2(260, 0)
-anchors_preset = 6
+custom_minimum_size = Vector2(520, 0)
+anchors_preset = 3
 anchor_left = 1.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -40.0
-offset_top = -20.0
-offset_bottom = 20.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = -12.0
+offset_bottom = -12.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
+theme = SubResource("Theme_warehouse")
+theme_override_styles/panel = SubResource("StyleBoxFlat_warehouse")
 script = ExtResource("20_jscy8")
+ItemsTexture = ExtResource("6_85g3d")
 
 [node name="VBox" type="VBoxContainer" parent="CanvasLayer/WarehousePanel"]
 layout_mode = 2
+theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="Header" type="HBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
 layout_mode = 2
 
-[node name="Rows" type="VBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="Title" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("15_jkv2x")
+theme_override_font_sizes/font_size = 32
+text = "Warehouse"
+
+[node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="Workers" type="HBoxContainer" parent="CanvasLayer/WarehousePanel/VBox"]
 layout_mode = 2
 
-[node name="CloseButton" type="Button" parent="CanvasLayer/WarehousePanel/VBox"]
+[node name="WorkersLabel" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Workers"
+
+[node name="Minus" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Plus" type="Button" parent="CanvasLayer/WarehousePanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "+"
+
+[node name="CrateStats" type="Label" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+
+[node name="Items" type="GridContainer" parent="CanvasLayer/WarehousePanel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 2
 
 [node name="SpeedBar" type="HBoxContainer" parent="CanvasLayer"]
 anchors_preset = 1

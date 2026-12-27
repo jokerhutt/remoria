@@ -8,26 +8,44 @@ namespace Remoria.View.UI;
 
 public partial class WarehousePanel : PanelContainer
 {
-    
-        private World _world;
-    private Room _room;
-    private int _crateCount;
+    private const int MaxWorkers = 4;   // mocked for now
 
-    private Label _title;
-    private VBoxContainer _rows;
+    [Export] public Texture2D ItemsTexture;
+
+    private World _world;
+    private Room _room;
+    private int _workers;
+
+    private Label _workerCount;
+    private Label _crateStats;
+    private GridContainer _items;
+
     private readonly Dictionary<ItemInfo, HSlider> _sliders = new Dictionary<ItemInfo, HSlider>();
-    private readonly Dictionary<ItemInfo, Label> _amounts = new Dictionary<ItemInfo, Label>();
+    private readonly Dictionary<ItemInfo, Label> _storedLabels = new Dictionary<ItemInfo, Label>();
+    private readonly Dictionary<ItemInfo, Label> _allocatedLabels = new Dictionary<ItemInfo, Label>();
 
     public override void _Ready()
     {
-        _title = GetNode<Label>("VBox/Title");
-        _rows = GetNode<VBoxContainer>("VBox/Rows");
-        GetNode<Button>("VBox/CloseButton").Pressed += Close;
+        _workerCount = GetNode<Label>("VBox/Workers/Count");
+        _crateStats = GetNode<Label>("VBox/CrateStats");
+        _items = GetNode<GridContainer>("VBox/Items");
+
+        GetNode<Button>("VBox/Header/CloseButton").Pressed += Close;
+        GetNode<Button>("VBox/Workers/Minus").Pressed += () => ChangeWorkers(-1);
+        GetNode<Button>("VBox/Workers/Plus").Pressed += () => ChangeWorkers(1);
     }
 
     public void Init(World world)
     {
         _world = world;
+        // live update while open: items hauled in or taken out
+        _world.StorageService.Changed += () =>
+        {
+            if (Visible)
+            {
+                Refresh();
+            }
+        };
     }
 
     public void Open(Room room)
@@ -43,57 +61,135 @@ public partial class WarehousePanel : PanelContainer
         _room = null;
     }
 
+    private void ChangeWorkers(int delta)
+    {
+        _workers = Mathf.Clamp(_workers + delta, 0, MaxWorkers);
+        Refresh();
+    }
+
+    // --- build the item cards once per open ---
+
     private void Build()
     {
-        foreach (Node child in _rows.GetChildren())
+        foreach (Node child in _items.GetChildren())
         {
             child.QueueFree();
         }
         _sliders.Clear();
-        _amounts.Clear();
+        _storedLabels.Clear();
+        _allocatedLabels.Clear();
 
-        _crateCount = _world.StorageService.GetCrates(_room).Count;
-        _title.Text = $"{_room.Type.Id} ({_crateCount} crates)";
-
+        int crateCount = _world.StorageService.GetCrates(_room).Count;
         foreach (ItemInfo item in ItemInfo.All)
         {
-            HBoxContainer row = new HBoxContainer();
-            Label name = new Label { Text = item.Id, CustomMinimumSize = new Vector2(60, 0) };
-            HSlider slider = new HSlider
-            {
-                MinValue = 0,
-                MaxValue = _crateCount,
-                Step = 1,
-                CustomMinimumSize = new Vector2(120, 0),
-                SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            };
-            Label amount = new Label();
-
-            slider.ValueChanged += value =>
-            {
-                _world.SetAllocation(_room, item, (int)value);
-                Refresh();
-            };
-
-            row.AddChild(name);
-            row.AddChild(slider);
-            row.AddChild(amount);
-            _rows.AddChild(row);
-
-            _sliders[item] = slider;
-            _amounts[item] = amount;
+            _items.AddChild(BuildCard(item, crateCount));
         }
         Refresh();
     }
 
+    private Control BuildCard(ItemInfo item, int crateCount)
+    {
+        VBoxContainer card = new VBoxContainer
+        {
+            CustomMinimumSize = new Vector2(170, 0),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+
+        // top line: icon, name, amount stored here
+        HBoxContainer top = new HBoxContainer();
+        TextureRect icon = new TextureRect
+        {
+            Texture = ItemIcon(item),
+            CustomMinimumSize = new Vector2(32, 32),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.Nearest,
+        };
+        Label name = new Label
+        {
+            Text = item.Id,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        Label stored = new Label { VerticalAlignment = VerticalAlignment.Center };
+        top.AddChild(icon);
+        top.AddChild(name);
+        top.AddChild(stored);
+
+        // slider: crates for this item
+        HSlider slider = new HSlider
+        {
+            MinValue = 0,
+            MaxValue = crateCount,
+            Step = 1,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        slider.ValueChanged += value =>
+        {
+            _world.SetAllocation(_room, item, (int)value);
+            Refresh();
+        };
+
+        // bottom line: allocated crates and capacity
+        Label allocated = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Modulate = new Color(1f, 1f, 1f, 0.7f),
+        };
+
+        card.AddChild(top);
+        card.AddChild(slider);
+        card.AddChild(allocated);
+
+        _sliders[item] = slider;
+        _storedLabels[item] = stored;
+        _allocatedLabels[item] = allocated;
+        return card;
+    }
+
+    private AtlasTexture ItemIcon(ItemInfo item)
+    {
+        int size = ViewConstants.TileSize;
+        return new AtlasTexture
+        {
+            Atlas = ItemsTexture,
+            Region = new Rect2(item.Sprite * size, new Vector2(size, size)),
+        };
+    }
+
+    // --- update the numbers ---
+
     private void Refresh()
     {
+        if (_room == null)
+        {
+            return;
+        }
+
+        List<Vector2I> crates = _world.StorageService.GetCrates(_room);
+        int capacity = crates.Count > 0 ? _world.StorageService.GetCapacity(crates[0]) : 0;
+
+        int allocated = 0;
+        foreach (int count in _room.Storage.Allocation.Values)
+        {
+            allocated += count;
+        }
+
+        _workerCount.Text = $"{_workers} / {MaxWorkers}";
+        _crateStats.Text = $"Crates  {crates.Count} total · {allocated} allocated · {crates.Count - allocated} free";
+
+        Dictionary<ItemInfo, int> totals = _room.Storage.GetTotals();
+
         foreach (KeyValuePair<ItemInfo, HSlider> pair in _sliders)
         {
-            int crates = _room.Storage.Get(pair.Key);
-            pair.Value.SetValueNoSignal(crates);   // no signal = no loop
-            _amounts[pair.Key].Text = $"{crates} ({crates * 50})";
+            ItemInfo item = pair.Key;
+            int itemCrates = _room.Storage.Get(item);
+            totals.TryGetValue(item, out int stored);
+
+            pair.Value.SetValueNoSignal(itemCrates);
+            _storedLabels[item].Text = stored.ToString();
+            string word = itemCrates == 1 ? "crate" : "crates";
+            _allocatedLabels[item].Text = $"{itemCrates} {word} · holds {itemCrates * capacity}";
         }
     }
-    
 }
