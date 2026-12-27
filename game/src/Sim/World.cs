@@ -47,7 +47,7 @@ public class World
         Rooms = new RoomGrid();
         
         // services
-        StorageService = new StorageService(Items, Structures, Rooms);
+        StorageService = new StorageService(Structures, Rooms);
 
     }
 
@@ -123,7 +123,7 @@ public class World
 
         foreach (Vector2I crate in StorageService.GetCrates(room))
         {
-            ItemStack stack = StorageService.GetContents(crate);
+            ItemStack stack = StorageService.GetCrateContents(crate);
             if (stack == null)
             {
                 continue;
@@ -132,7 +132,7 @@ public class World
             assignments.TryGetValue(crate, out ItemInfo assigned);
             if (assigned != stack.Info)
             {
-                DropNearby(StorageService.Withdraw(crate, stack.Count), crate);
+                DropNearby(StorageService.TakeFromCrate(crate, stack.Count), crate);
             }
         }
     }
@@ -231,12 +231,12 @@ public class World
     
     public ItemStack TakeFromSource(Vector2I tile, bool inCrate, ItemInfo info, int count)
     {
-        ItemStack stack = inCrate ? StorageService.GetContents(tile) : Items.Get(tile);
+        ItemStack stack = inCrate ? StorageService.GetCrateContents(tile) : Items.Get(tile);
         if (stack == null || stack.Info != info)
         {
             return null;   // it's gone or changed
         }
-        return inCrate ? StorageService.Withdraw(tile, count) : Items.Take(tile, count);
+        return inCrate ? StorageService.TakeFromCrate(tile, count) : Items.Take(tile, count);
     }
     
     public void DropNearby(ItemStack stack, Vector2I center)

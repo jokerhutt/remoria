@@ -9,29 +9,28 @@ namespace Remoria.Sim.Zones;
 
 public class StorageService
 {
-    private readonly ItemGrid _items; // loose items
     private readonly StructureGrid _structures;
     private readonly RoomGrid _rooms;
     
-    private readonly Dictionary<Vector2I, ItemStack> _contents = new Dictionary<Vector2I, ItemStack>(); // stored items
-    
     public event Action Changed;
     
-    public StorageService(ItemGrid items, StructureGrid structures, RoomGrid rooms) 
+    public StorageService(StructureGrid structures, RoomGrid rooms) 
     {
-        _items = items;
         _structures = structures;
         _rooms = rooms;
     }
     
-    public ItemStack GetContents(Vector2I crate)
+    private RoomStorage WarehouseOf(Vector2I crate)
     {
-        _contents.TryGetValue(crate, out ItemStack stack);
-        return stack;
+        Room room = _rooms.Get(crate);
+        return room?.Storage;
     }
     
-    public IEnumerable<KeyValuePair<Vector2I, ItemStack>> AllContents => _contents;
-    
+    public ItemStack GetCrateContents(Vector2I crate)
+    {
+        return WarehouseOf(crate)?.GetContents(crate);
+    }
+
     public int GetCapacity(Vector2I crate)
     {
         Structure structure = _structures.Get(crate);
@@ -41,80 +40,86 @@ public class StorageService
         }
         return structure.Info.Storage.Capacity;
     }
-    
-    public int Deposit(Vector2I crate, ItemInfo item, int count)
-    {
-        ItemStack existing = GetContents(crate);
-        if (existing != null && existing.Info != item)
-        {
-            return count;   // crate holds something else
-        }
 
-        int stored = existing == null ? 0 : existing.Count;
-        int added = Math.Min(count, GetCapacity(crate) - stored);
-        if (added <= 0)
+    // Returns how many didn't fit.
+    public int PutInCrate(Vector2I crate, ItemInfo item, int count)
+    {
+        RoomStorage warehouse = WarehouseOf(crate);
+        if (warehouse == null)
         {
             return count;
         }
 
-        if (existing == null)
+        int left = warehouse.Deposit(crate, item, count, GetCapacity(crate));
+        if (left != count)
         {
-            _contents[crate] = new ItemStack(item, added);
+            Changed?.Invoke();
         }
-        else
-        {
-            existing.Count += added;
-        }
-        Changed?.Invoke();
-        return count - added;
+        return left;
     }
-    
-    public ItemStack Withdraw(Vector2I crate, int count)
+
+    public ItemStack TakeFromCrate(Vector2I crate, int count)
     {
-        ItemStack existing = GetContents(crate);
-        if (existing == null)
+        RoomStorage warehouse = WarehouseOf(crate);
+        if (warehouse == null)
         {
             return null;
         }
 
-        int taken = Math.Min(count, existing.Count);
-        existing.Count -= taken;
-        if (existing.Count == 0)
+        ItemStack taken = warehouse.Withdraw(crate, count);
+        if (taken != null)
         {
-            _contents.Remove(crate);
+            Changed?.Invoke();
         }
-        Changed?.Invoke();
-        return new ItemStack(existing.Info, taken);
+        return taken;
     }
-    
-    public Vector2I? FindStorageTile(ItemInfo info)
+
+    // every crate's contents in every warehouse (for the renderer)
+    public IEnumerable<KeyValuePair<Vector2I, ItemStack>> AllCrateContents
     {
-        foreach (Room room in _rooms.All)
+        get
         {
-            foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+            foreach (Room room in _rooms.All)
             {
-                if (crate.Value != info)
+                if (room.Storage == null)
                 {
                     continue;
                 }
-
-                ItemStack existing = GetContents(crate.Key);
-                int stored = existing == null ? 0 : existing.Count;
-                if (stored < GetCapacity(crate.Key))
+                foreach (KeyValuePair<Vector2I, ItemStack> pair in room.Storage.Contents)
                 {
-                    return crate.Key;
+                    yield return pair;
                 }
             }
         }
-        return null;
     }
-    
+
+    // global totals = every warehouse's totals added up
+    public Dictionary<ItemInfo, int> GetTotals()
+    {
+        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
+        foreach (Room room in _rooms.All)
+        {
+            if (room.Storage == null)
+            {
+                continue;
+            }
+            foreach (KeyValuePair<ItemInfo, int> pair in room.Storage.GetTotals())
+            {
+                totals.TryGetValue(pair.Key, out int current);
+                totals[pair.Key] = current + pair.Value;
+            }
+        }
+        return totals;
+    }
+
+    // --- crates and allocation ---
+
     public void SetAllocation(Room room, ItemInfo item, int crates)
     {
         room.Storage.Set(item, crates, GetCrates(room).Count);
         Changed?.Invoke();
     }
-    
+
     public List<Vector2I> GetCrates(Room room)
     {
         List<Vector2I> crates = new List<Vector2I>();
@@ -134,7 +139,7 @@ public class StorageService
         }
         return crates;
     }
-    
+
     public Dictionary<Vector2I, ItemInfo> GetCrateAssignments(Room room)
     {
         Dictionary<Vector2I, ItemInfo> result = new Dictionary<Vector2I, ItemInfo>();
@@ -156,25 +161,39 @@ public class StorageService
         }
         return result;
     }
-    
-    
-    public Dictionary<ItemInfo, int> GetTotals()
+
+    // --- questions the jobs ask ---
+
+    // a crate assigned to this item with room left
+    public Vector2I? FindStorageTile(ItemInfo info)
     {
-        Dictionary<ItemInfo, int> totals = new Dictionary<ItemInfo, int>();
-        foreach (ItemStack stack in _contents.Values)
+        foreach (Room room in _rooms.All)
         {
-            totals.TryGetValue(stack.Info, out int current);
-            totals[stack.Info] = current + stack.Count;
+            foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+            {
+                if (crate.Value != info)
+                {
+                    continue;
+                }
+
+                ItemStack existing = GetCrateContents(crate.Key);
+                int stored = existing == null ? 0 : existing.Count;
+                if (stored < GetCapacity(crate.Key))
+                {
+                    return crate.Key;
+                }
+            }
         }
-        return totals;
+        return null;
     }
-    
+
+    // closest crate holding this item
     public Vector2I? FindNearestContents(ItemInfo info, Vector2I from)
     {
         Vector2I? best = null;
         float bestDistance = float.MaxValue;
 
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _contents)
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in AllCrateContents)
         {
             if (pair.Value.Info != info)
             {

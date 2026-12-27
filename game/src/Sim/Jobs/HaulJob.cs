@@ -54,7 +54,7 @@ public class HaulJob : Job
             }
 
             // put it in the crate
-            int left = world.StorageService.Deposit(TargetTile, pawn.Carrying.Info, pawn.Carrying.Count);
+            int left = world.StorageService.PutInCrate(TargetTile, pawn.Carrying.Info, pawn.Carrying.Count);
             if (left == 0)
             {
                 pawn.Carrying = null;

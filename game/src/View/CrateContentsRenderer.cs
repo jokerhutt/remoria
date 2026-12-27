@@ -29,7 +29,7 @@ public partial class CrateContentsRenderer : Node2D
 
         int size = ViewConstants.TileSize;
 
-        foreach (KeyValuePair<Vector2I, ItemStack> pair in _world.StorageService.AllContents)
+        foreach (KeyValuePair<Vector2I, ItemStack> pair in _world.StorageService.AllCrateContents)
         {
             Vector2 origin = pair.Key * size;
 
