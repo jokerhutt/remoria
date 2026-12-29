@@ -8,6 +8,22 @@ public class RoomTypeInfo
     public string Id { get; }
     public List<StructureInfo> Core { get; }
     
+    
+    public bool HasWorkers
+    {
+        get
+        {
+            foreach (StructureInfo furniture in Core)
+            {
+                if (furniture.Workers > 0f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+    
     public bool HasStorage
     {
         get

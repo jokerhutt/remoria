@@ -28,6 +28,7 @@ public class World
     // Services
     
     public StorageService StorageService { get; }
+    public WorkforceService WorkforceService { get; }
     
     private readonly Terrain[] _terrain;
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
@@ -48,6 +49,7 @@ public class World
         
         // services
         StorageService = new StorageService(Structures, Rooms);
+        WorkforceService = new WorkforceService(Structures, Pawns);
 
     }
 

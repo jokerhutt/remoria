@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Remoria.Sim.Items;
 using Remoria.Sim.Jobs;
 using Remoria.Sim.Pathfinding;
+using Remoria.Sim.Rooms;
 
 namespace Remoria.Sim.Pawns;
 
@@ -31,6 +32,7 @@ public class Pawn
     public ItemStack Carrying { get; set; }
     
     private Action<float> _onWork;
+    public Room Employer { get; set; }
 
     private readonly Queue<Vector2I> _path = new Queue<Vector2I>();
     
