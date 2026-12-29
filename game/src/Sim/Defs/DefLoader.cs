@@ -191,8 +191,14 @@ public class DefLoader
                 }
                 storage = new StorageInfo(json.Storage.Capacity);
             }
+
+            if (json.Workers < 0)
+            {
+                errors.Add($"{id}: workers must be >= 0");
+            }
             
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, storage, cost, json.BuildTime));
+            
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, storage, cost, json.BuildTime, json.Workers));
         }
         
     }

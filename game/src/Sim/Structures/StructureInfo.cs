@@ -15,6 +15,7 @@ public class StructureInfo : IBuildable
     public int MaxHp;
     public Vector2I Sprite { get; }
     public HarvestInfo Harvest { get; }
+    public float Workers { get; }
     
     public RoomTypeInfo Room { get; internal set; }
     public bool IsCore { get; internal set; }
@@ -25,7 +26,7 @@ public class StructureInfo : IBuildable
 
     public BuildLayer Layer => BuildLayer.Structure;
 
-    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime)
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime, float workers)
     {
         Id = id;
         Kind = kind;
@@ -37,6 +38,7 @@ public class StructureInfo : IBuildable
         Storage = storage;
         Cost = cost;
         BuildTime = buildTime;
+        Workers = workers;
     }
     
     private static readonly Dictionary<string, StructureInfo> ById = new Dictionary<string, StructureInfo>();

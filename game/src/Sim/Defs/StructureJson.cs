@@ -15,5 +15,7 @@ internal class StructureJson
     public float BuildTime { get; set; }
     public StorageJson Storage { get; set; }
     
+    public float Workers { get; set; }
+    
     
 }
