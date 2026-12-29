@@ -8,8 +8,6 @@ namespace Remoria.View.UI;
 
 public partial class WarehousePanel : PanelContainer
 {
-    private const int MaxWorkers = 4;   // mocked for now
-
     [Export] public Texture2D ItemsTexture;
 
     private World _world;
@@ -31,8 +29,8 @@ public partial class WarehousePanel : PanelContainer
         _items = GetNode<GridContainer>("VBox/Items");
 
         GetNode<Button>("VBox/Header/CloseButton").Pressed += Close;
-        GetNode<Button>("VBox/Workers/Minus").Pressed += () => ChangeWorkers(-1);
-        GetNode<Button>("VBox/Workers/Plus").Pressed += () => ChangeWorkers(1);
+        GetNode<Button>("VBox/Workers/Minus").Pressed += () => _world.WorkforceService.FireLast(_room);
+        GetNode<Button>("VBox/Workers/Plus").Pressed += () => _world.WorkforceService.HireIdle(_room);
     }
 
     public void Init(World world)
@@ -46,6 +44,15 @@ public partial class WarehousePanel : PanelContainer
                 Refresh();
             }
         };
+        
+        _world.WorkforceService.Changed += () =>
+        {
+            if (Visible)
+            {
+                Refresh();
+            }
+        };
+        
     }
 
     public void Open(Room room)
@@ -61,11 +68,7 @@ public partial class WarehousePanel : PanelContainer
         _room = null;
     }
 
-    private void ChangeWorkers(int delta)
-    {
-        _workers = Mathf.Clamp(_workers + delta, 0, MaxWorkers);
-        Refresh();
-    }
+
 
     // --- build the item cards once per open ---
 
@@ -175,8 +178,10 @@ public partial class WarehousePanel : PanelContainer
             allocated += count;
         }
 
-        _workerCount.Text = $"{_workers} / {MaxWorkers}";
         _crateStats.Text = $"Crates  {crates.Count} total · {allocated} allocated · {crates.Count - allocated} free";
+        
+        int workers = _room.Workplace?.Workers.Count ?? 0;
+        _workerCount.Text = $"{workers} / {_world.WorkforceService.GetMaxWorkers(_room)}";
 
         Dictionary<ItemInfo, int> totals = _room.Storage.GetTotals();
 
