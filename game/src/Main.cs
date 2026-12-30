@@ -171,6 +171,7 @@ public partial class Main : Node2D
         GetNode<Button>("CanvasLayer/SpeedBar/Speed1Button").Pressed += () => SetGameSpeed(1f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed6Button").Pressed += () => SetGameSpeed(6f);
 
         // Event Handleres
         
@@ -200,11 +201,6 @@ public partial class Main : Node2D
         _world.SpawnPawn(new Vector2I(_world.Width / 2, _world.Height / 2));
         _world.SpawnPawn(new Vector2I(_world.Width / 2, (_world.Height / 2) + 1));
         
-        for (int i = 12; i < 16; i++)
-        {
-            _world.Structures.Place(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
-        }
-
         for (int i = 12; i < 16; i++)
         {
             for (int j = 13; j < 19; j++)

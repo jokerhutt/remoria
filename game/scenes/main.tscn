@@ -490,6 +490,11 @@ custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 text = "x3"
 
+[node name="Speed6Button" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "x6"
+
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("17_muem4")
