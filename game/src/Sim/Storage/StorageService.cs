@@ -153,6 +153,23 @@ public class StorageService
         }
         return crates;
     }
+    
+    public Vector2I? FindOutputCrate(Room room, ItemInfo item)
+    {
+        foreach (Vector2I crate in GetCrates(room))
+        {
+            ItemStack existing = GetCrateContents(crate);
+            if (existing == null)
+            {
+                return crate;
+            }
+            if (existing.Info == item && existing.Count < GetCapacity(crate))
+            {
+                return crate;
+            }
+        }
+        return null;
+    }
 
     public Dictionary<Vector2I, ItemInfo> GetCrateAssignments(Room room)
     {

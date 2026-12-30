@@ -142,6 +142,52 @@ public class JobSystem
         }
     }
 
+    private void CreateCraftJobs(Room room)
+    {
+        CraftInfo craft = room.Type.Craft;
+        Rect2I inside = room.Area.Interior;
+        for (int y = inside.Position.Y; y < inside.End.Y; y++)
+        {
+            for (int x = inside.Position.X; x < inside.End.X; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+                Structure structure = _world.Structures.Get(tile);
+                if (structure == null || structure.Info != craft.Station || HasJobFor<CraftJob>(tile))
+                {
+                    continue;
+                }
+
+                if (!CanCraft(room, craft, tile))
+                {
+                    continue;
+                }
+                
+                room.Workplace.Jobs.Add(new CraftJob(tile, room));
+                
+            }
+        }
+    }
+    
+    private bool CanCraft(Room room, CraftInfo craft, Vector2I station)
+    {
+        foreach (ItemInfo input in craft.Inputs.Keys)
+        {
+            if (_world.FindNearestSource(input, station, out bool _) == null)
+            {
+                return false;
+            }
+        }
+        foreach (ItemInfo output in craft.Outputs.Keys)
+        {
+            // if output crates are full, stop crafting
+            if (_world.StorageService.FindOutputCrate(room, output) == null)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
 
     private void CreateHarvestJobs()
     {
@@ -188,18 +234,22 @@ public class JobSystem
     
     private void UpdatePawn(Pawn pawn)
     {
+        // if pawn has no job, have it take a free job
         if (pawn.CurrentJob == null)
         {
             pawn.CurrentJob = TakeFreeJob(pawn);
         }
 
+        // if no jobs available, do nothing
         if (pawn.CurrentJob == null)
         {
-            return;   // no jobs available -> stay idle
+            return;   
         }
 
+        // update pawn state
         pawn.CurrentJob.Update(pawn, _world, _pathfinder);
 
+        // if job finished, free the pawn
         if (pawn.CurrentJob.IsDone)
         {
             RemoveJob(pawn.CurrentJob);
