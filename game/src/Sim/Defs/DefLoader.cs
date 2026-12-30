@@ -214,8 +214,6 @@ public class DefLoader
             RoomJson json = entry.Value;
 
             List<StructureInfo> core = new List<StructureInfo>();
-            RoomTypeInfo room = new RoomTypeInfo(id, core);
-
             foreach (string furnitureId in json.Core ?? new List<string>())
             {
                 if (!StructureInfo.TryGet(furnitureId, out StructureInfo furniture))
@@ -224,12 +222,59 @@ public class DefLoader
                     continue;
                 }
                 core.Add(furniture);
-                furniture.Room = room;
                 furniture.IsCore = true;
             }
 
-            RoomTypeInfo.Register(room);
+            CraftInfo craft = null;
+            if (json.Craft != null)
+            {
+                craft = LoadCraft(id, json.Craft, core, errors);
+                if (craft == null)
+                {
+                    continue;
+                }
+            }
+
+            RoomTypeInfo.Register(new RoomTypeInfo(id, core, craft));
         }
+    }
+    
+    private static CraftInfo LoadCraft(string id, CraftJson json, List<StructureInfo> core, List<string> errors)
+    {
+        if (!StructureInfo.TryGet(json.Station ?? "", out StructureInfo station) || !core.Contains(station))
+        {
+            errors.Add($"{id}: craft station \"{json.Station}\" must be one of the room's core furniture");
+            return null;
+        }
+        if (json.Time <= 0)
+        {
+            errors.Add($"{id}: craft time must be > 0");
+            return null;
+        }
+
+        Dictionary<ItemInfo, int> inputs = ReadItems(id, "input", json.Inputs, errors);
+        Dictionary<ItemInfo, int> outputs = ReadItems(id, "output", json.Outputs, errors);
+        if (inputs == null || outputs == null || outputs.Count == 0)
+        {
+            errors.Add($"{id}: craft needs at least one output");
+            return null;
+        }
+        return new CraftInfo(station, inputs, outputs, json.Time);
+    }
+    
+    private static Dictionary<ItemInfo, int> ReadItems(string id, string what, Dictionary<string, int> raw, List<string> errors)
+    {
+        Dictionary<ItemInfo, int> items = new Dictionary<ItemInfo, int>();
+        foreach (KeyValuePair<string, int> pair in raw ?? new Dictionary<string, int>())
+        {
+            if (!ItemInfo.TryGet(pair.Key, out ItemInfo item) || pair.Value <= 0)
+            {
+                errors.Add($"{id}: craft {what} \"{pair.Key}\" must be an item with amount > 0");
+                return null;
+            }
+            items[item] = pair.Value;
+        }
+        return items;
     }
 
 }

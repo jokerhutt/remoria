@@ -31,7 +31,7 @@
     "harvest": {
       "time": 4,
       "yield": "wood",
-      "amount": 10
+      "amount": 20
     }
   },
   "crate": {
@@ -71,5 +71,23 @@
       "wood": 5
     },
     "buildTime": 3
+  },
+  "workbench": {
+    "kind": "Furniture",
+    "blocksMovement": true,
+    "size": [
+      1,
+      1
+    ],
+    "maxHp": 80,
+    "sprite": [
+      4,
+      0
+    ],
+    "cost": {
+      "wood": 10
+    },
+    "workers": 1,
+    "buildTime": 4
   }
 }
