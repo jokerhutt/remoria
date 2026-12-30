@@ -178,24 +178,33 @@ public class StorageService
 
     // --- questions the jobs ask ---
 
-    // a crate assigned to this item with room left
     public Vector2I? FindStorageTile(ItemInfo info)
     {
         foreach (Room room in _rooms.All)
         {
-            foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+            Vector2I? tile = FindStorageTile(info, room);
+            if (tile != null)
             {
-                if (crate.Value != info)
-                {
-                    continue;
-                }
+                return tile;
+            }
+        }
+        return null;
+    }
+    
+    public Vector2I? FindStorageTile(ItemInfo info, Room room)
+    {
+        foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+        {
+            if (crate.Value != info)
+            {
+                continue;
+            }
 
-                ItemStack existing = GetCrateContents(crate.Key);
-                int stored = existing == null ? 0 : existing.Count;
-                if (stored < GetCapacity(crate.Key))
-                {
-                    return crate.Key;
-                }
+            ItemStack existing = GetCrateContents(crate.Key);
+            int stored = existing == null ? 0 : existing.Count;
+            if (stored < GetCapacity(crate.Key))
+            {
+                return crate.Key;
             }
         }
         return null;

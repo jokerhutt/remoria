@@ -4,6 +4,7 @@ using Remoria.Sim.Construction;
 using Remoria.Sim.Items;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
+using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
 
 namespace Remoria.Sim.Jobs;
@@ -23,10 +24,8 @@ public class JobSystem
 
     public void Update()
     {
-        CreateHaulJobs();
-        CreateHarvestJobs();
-        CreateDeliverJobs();
-        CreateConstructJobs();
+        CreateWorkplaceJobs();
+        CreateOddJobs();
 
         foreach (Pawn pawn in _world.Pawns) 
         {
@@ -37,7 +36,7 @@ public class JobSystem
     
     private bool HasJobFor<T>(Vector2I tile) where T : Job
     {
-        foreach (Job job in _jobs)
+        foreach (Job job in AllJobs())
         {
             if (job is T && job.Target == tile)
             {
@@ -47,7 +46,71 @@ public class JobSystem
         return false;
     }
     
+    private IEnumerable<Job> AllJobs()
+    {
+        foreach (Job job in _jobs)
+        {
+            yield return job;
+        }
+        foreach (Room room in _world.Rooms.All)
+        {
+            if (room.Workplace == null)
+            {
+                continue;
+            }
+            foreach (Job job in room.Workplace.Jobs)
+            {
+                yield return job;
+            }
+        }
+    }
+
+    private void CreateOddJobs()
+    {
+        CreateHaulJobs();
+        CreateHarvestJobs();
+        CreateDeliverJobs();
+        CreateConstructJobs();
+    }
+    
     // One haul job per loose item outside a stockpile.
+
+    private void CreateWorkplaceJobs()
+    {
+        foreach (Room room in _world.Rooms.All)
+        {
+            if (room.Workplace == null)
+            {
+                GD.Print($"No workplaces in room type of {room.Type}");
+                continue;
+            }
+
+            if (room.Storage != null)
+            {
+                CreateWarehouseHaulJobs(room);
+            }
+        }
+    }
+
+    private void CreateWarehouseHaulJobs(Room room)
+    {
+        foreach (Vector2I tile in _world.Items.GetLooseItemTiles())
+        {
+            if (HasJobFor<HaulJob>(tile))
+            {
+                continue;
+            }
+
+            ItemStack item = _world.Items.Get(tile);
+            Vector2I? target = _world.StorageService.FindStorageTile(item.Info, room);
+            if (target != null)
+            {
+                room.Workplace.Jobs.Add(new HaulJob(tile, target.Value));
+            }
+
+        }
+    }
+    
     private void CreateHaulJobs()
     {
         foreach (Vector2I tile in _world.Items.GetLooseItemTiles())
@@ -139,15 +202,43 @@ public class JobSystem
 
         if (pawn.CurrentJob.IsDone)
         {
-            _jobs.Remove(pawn.CurrentJob);
+            RemoveJob(pawn.CurrentJob);
             pawn.CurrentJob = null;
+        }
+    }
+    
+    private void RemoveJob(Job job)
+    {
+        if (_jobs.Remove(job))
+        {
+            return;
+        }
+        foreach (Room room in _world.Rooms.All)
+        {
+            if (room.Workplace != null && room.Workplace.Jobs.Remove(job))
+            {
+                return;
+            }
         }
     }
 
     // Give the pawn the first job nobody has reserved.
     private Job TakeFreeJob(Pawn pawn)
     {
-        foreach (Job job in _jobs)
+        if (pawn.Employer != null)
+        {
+            Job work = Reserve(pawn.Employer.Workplace.Jobs, pawn);
+            if (work != null)
+            {
+                return work;
+            }
+        }
+        return Reserve(_jobs, pawn);
+    }
+
+    private Job Reserve(List<Job> jobs, Pawn pawn)
+    {
+        foreach (Job job in jobs)
         {
             if (job.Reserve(pawn))
             {
