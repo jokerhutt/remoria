@@ -65,7 +65,6 @@ public partial class Main : Node2D
         
         // Load JSON defs
         DefLoader.LoadAll();
-        GD.Print(StructureInfo.Get("crate").Room.Id);
         
         // Init World
         _world = new World(20, 20);
@@ -157,6 +156,16 @@ public partial class Main : Node2D
             _toolController.SetTool(tool);
             tool.Finished += _toolController.ResetTool;
         };
+
+        Button carpenterButton = GetNode<Button>("CanvasLayer/OrderBar/CarpenterButton");
+        carpenterButton.Pressed += () =>
+        {
+            RoomTool tool = new RoomTool(_world, RoomTypeInfo.Get("carpenter"));
+            _roomPlanPanel.Attach(tool);
+            _roomPlanRenderer.Attach(tool);
+            _toolController.SetTool(tool);
+            tool.Finished += _toolController.ResetTool;
+        };
         
         GetNode<Button>("CanvasLayer/SpeedBar/PauseButton").Pressed += () => SetGameSpeed(0f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed1Button").Pressed += () => SetGameSpeed(1f);
@@ -198,7 +207,10 @@ public partial class Main : Node2D
 
         for (int i = 12; i < 16; i++)
         {
-            _world.Structures.Place(StructureInfo.Get("tree"), new Vector2I(i, 16));
+            for (int j = 13; j < 19; j++)
+            {
+                _world.Structures.Place(StructureInfo.Get("tree"), new Vector2I(i, j));
+            }
         }
         
         _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));

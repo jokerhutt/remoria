@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=40 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -47,6 +47,7 @@ texture = ExtResource("4_tefeu")
 1:0/0 = 0
 2:0/0 = 0
 3:0/0 = 0
+4:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_tipki"]
 sources/0 = SubResource("TileSetAtlasSource_o6xl0")
@@ -56,6 +57,7 @@ texture = ExtResource("6_85g3d")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
+3:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_eb6dy"]
 sources/0 = SubResource("TileSetAtlasSource_ya4ey")
@@ -75,6 +77,10 @@ region = Rect2(0, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_0ld40"]
 atlas = ExtResource("12_trceg")
 region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y6deb"]
+atlas = ExtResource("12_trceg")
+region = Rect2(64, 0, 16, 16)
 
 [sub_resource type="Theme" id="Theme_warehouse"]
 default_font_size = 20
@@ -193,6 +199,15 @@ layout_mode = 2
 tooltip_text = "Chop Trees"
 text = "Warehouse"
 icon = SubResource("AtlasTexture_0ld40")
+expand_icon = true
+
+[node name="CarpenterButton" type="Button" parent="CanvasLayer/OrderBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "Chop Trees"
+text = "Carpenter"
+icon = SubResource("AtlasTexture_y6deb")
 expand_icon = true
 
 [node name="SettingsButton" type="Button" parent="CanvasLayer"]
