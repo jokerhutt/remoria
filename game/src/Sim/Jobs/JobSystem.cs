@@ -98,6 +98,9 @@ public class JobSystem
 
     private void CreateWarehouseHaulJobs(Room room)
     {
+        
+        HashSet<Vector2I> busy = CratesBeingFilled();
+        
         foreach (Vector2I tile in _world.Items.GetLooseItemTiles())
         {
             if (HasJobFor<HaulJob>(tile))
@@ -106,10 +109,11 @@ public class JobSystem
             }
 
             ItemStack item = _world.Items.Get(tile);
-            Vector2I? target = _world.StorageService.FindStorageTile(item.Info, room);
+            Vector2I? target = _world.StorageService.FindStorageTile(item.Info, room, busy);
             if (target != null)
             {
                 room.Workplace.Jobs.Add(new HaulJob(tile, target.Value));
+                busy.Add(target.Value);
             }
 
         }
@@ -117,6 +121,7 @@ public class JobSystem
     
     private void CreateHaulJobs()
     {
+        HashSet<Vector2I> busy = CratesBeingFilled();
         foreach (Vector2I tile in _world.Items.GetLooseItemTiles())
         {
             if (HasJobFor<HaulJob>(tile))
@@ -125,10 +130,11 @@ public class JobSystem
             }
 
             ItemStack item = _world.Items.Get(tile);
-            Vector2I? target = _world.StorageService.FindStorageTile(item.Info);
+            Vector2I? target = _world.StorageService.FindStorageTile(item.Info, busy);
             if (target != null)
             {
                 _jobs.Add(new HaulJob(tile, target.Value));
+                busy.Add(target.Value);
             }
         }
     }
@@ -193,6 +199,19 @@ public class JobSystem
             }
         }
         return true;
+    }
+    
+    private HashSet<Vector2I> CratesBeingFilled()
+    {
+        HashSet<Vector2I> crates = new HashSet<Vector2I>();
+        foreach (Job job in AllJobs())
+        {
+            if (job is HaulJob haul)
+            {
+                crates.Add(haul.TargetTile);
+            }
+        }
+        return crates;
     }
 
 

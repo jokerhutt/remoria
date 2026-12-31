@@ -1,4 +1,5 @@
 using Godot;
+using Remoria.Sim.Items;
 using Remoria.Sim.Pathfinding;
 using Remoria.Sim.Pawns;
 
@@ -39,11 +40,14 @@ public class HaulJob : Job
                 return;
             }
             
-            if (!pawn.PickUp(world, ItemTile))
+            ItemStack pile = world.Items.Get(ItemTile);
+            int space = world.StorageService.GetFreeSpace(TargetTile);
+            if (pile == null || space <= 0)
             {
-                IsDone = true;   // item gone
+                IsDone = true;
                 return;
             }
+            pawn.Carrying = world.Items.Take(ItemTile, Mathf.Min(pile.Count, space));
             _step = HaulStep.GoToTarget;
         }
         else if (_step == HaulStep.GoToTarget)

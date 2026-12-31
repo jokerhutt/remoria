@@ -125,6 +125,13 @@ public class StorageService
         }
         return totals;
     }
+
+    public int GetFreeSpace(Vector2I crate)
+    {
+        ItemStack existing = GetCrateContents(crate);
+        int stored = existing == null ? 0 : existing.Count;
+        return GetCapacity(crate) - stored;
+    }
     
 
 
@@ -199,7 +206,7 @@ public class StorageService
 
     // --- questions the jobs ask ---
 
-    public Vector2I? FindStorageTile(ItemInfo info)
+    public Vector2I? FindStorageTile(ItemInfo info, ISet<Vector2I> skip = null)
     {
         
         foreach (Room room in _rooms.All)
@@ -210,7 +217,7 @@ public class StorageService
                 continue;
             }
             
-            Vector2I? tile = FindStorageTile(info, room);
+            Vector2I? tile = FindStorageTile(info, room, skip);
             if (tile != null)
             {
                 return tile;
@@ -219,18 +226,15 @@ public class StorageService
         return null;
     }
     
-    public Vector2I? FindStorageTile(ItemInfo info, Room room)
+    public Vector2I? FindStorageTile(ItemInfo info, Room room, ISet<Vector2I> skip = null)
     {
         foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
         {
-            if (crate.Value != info)
+            if (crate.Value != info || (skip != null && skip.Contains(crate.Key)))
             {
                 continue;
             }
-
-            ItemStack existing = GetCrateContents(crate.Key);
-            int stored = existing == null ? 0 : existing.Count;
-            if (stored < GetCapacity(crate.Key))
+            if (GetFreeSpace(crate.Key) > 0)
             {
                 return crate.Key;
             }
