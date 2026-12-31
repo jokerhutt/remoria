@@ -115,8 +115,31 @@ public class JobSystem
                 room.Workplace.Jobs.Add(new HaulJob(tile, target.Value));
                 busy.Add(target.Value);
             }
-
         }
+        
+        foreach (Room other in _world.Rooms.All)
+        {
+            if (other.Storage == null || other.Type.IsWarehouse)
+            {
+                continue;
+            }
+
+            foreach (KeyValuePair<Vector2I, ItemStack> crate in other.Storage.Contents)
+            {
+                if (HasJobFor<HaulJob>(crate.Key))
+                {
+                    continue;
+                }
+
+                Vector2I? target = _world.StorageService.FindStorageTile(crate.Value.Info, room, busy);
+                if (target != null)
+                {
+                    room.Workplace.Jobs.Add(new HaulJob(crate.Key, target.Value, true));
+                    busy.Add(target.Value);
+                }
+            }
+        }
+        
     }
     
     private void CreateHaulJobs()
@@ -137,6 +160,38 @@ public class JobSystem
                 busy.Add(target.Value);
             }
         }
+        
+        foreach (Room workshop in _world.Rooms.All)
+        {
+            if (!workshop.Type.IsWorkshop || workshop.Storage == null)
+            {
+                continue;
+            }
+
+            foreach (Room other in _world.Rooms.All)
+            {
+                if (other.Storage == null || other.Type.IsWarehouse)
+                {
+                    continue;
+                }
+
+                foreach (KeyValuePair<Vector2I, ItemStack> crate in other.Storage.Contents)
+                {
+                    if (HasJobFor<HaulJob>(crate.Key))
+                    {
+                        continue;
+                    }
+
+                    Vector2I? target = _world.StorageService.FindStorageTile(crate.Value.Info, busy);
+                    if (target != null)
+                    {
+                        _jobs.Add(new HaulJob(crate.Key, target.Value, true));
+                        busy.Add(target.Value);
+                    }
+                }
+            }
+        }
+        
     }
 
     private void CreateConstructJobs()
@@ -160,8 +215,7 @@ public class JobSystem
             for (int x = inside.Position.X; x < inside.End.X; x++)
             {
                 Vector2I tile = new Vector2I(x, y);
-                Structure structure = _world.Structures.Get(tile);
-                if (structure == null || structure.Info != craft.Station || HasJobFor<CraftJob>(tile))
+                if (!IsFreeStation(tile, craft))
                 {
                     continue;
                 }
@@ -175,6 +229,22 @@ public class JobSystem
                 
             }
         }
+    }
+    
+    private bool IsFreeStation(Vector2I tile, CraftInfo craft)
+    {
+        Structure structure = _world.Structures.Get(tile);
+        if (structure == null || structure.Info != craft.Station)
+        {
+            return false;
+        }
+
+        if (structure.PartAt(tile).Role != PartRole.Station)
+        {
+            return false;
+        }
+
+        return !HasJobFor<CraftJob>(tile);
     }
     
     private bool CanCraft(Room room, CraftInfo craft, Vector2I station)

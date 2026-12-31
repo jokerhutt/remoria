@@ -19,11 +19,13 @@ public class HaulJob : Job
     public Vector2I TargetTile { get; private set; }
 
     private HaulStep _step = HaulStep.GoToItem;
+    public bool FromCrate { get; }
 
-    public HaulJob(Vector2I itemtile, Vector2I targetTile)
+    public HaulJob(Vector2I itemtile, Vector2I targetTile, bool fromCrate = false)
     {
         ItemTile = itemtile;
         TargetTile = targetTile;
+        FromCrate = fromCrate;
     }
 
     public override void Update(Pawn pawn, World world, Pathfinder pathfinder)
@@ -40,14 +42,18 @@ public class HaulJob : Job
                 return;
             }
             
-            ItemStack pile = world.Items.Get(ItemTile);
+            ItemStack pile = FromCrate ? world.StorageService.GetCrateContents(ItemTile) : world.Items.Get(ItemTile);
             int space = world.StorageService.GetFreeSpace(TargetTile);
             if (pile == null || space <= 0)
             {
                 IsDone = true;
                 return;
             }
-            pawn.Carrying = world.Items.Take(ItemTile, Mathf.Min(pile.Count, space));
+
+            int amount = Mathf.Min(pile.Count, Mathf.Min(space, pile.Info.StackSize));
+            pawn.Carrying = FromCrate
+                ? world.StorageService.TakeFromCrate(ItemTile, amount)
+                : world.Items.Take(ItemTile, amount);
             _step = HaulStep.GoToTarget;
         }
         else if (_step == HaulStep.GoToTarget)
