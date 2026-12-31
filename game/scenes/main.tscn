@@ -212,16 +212,6 @@ text = "Carpenter"
 icon = SubResource("AtlasTexture_y6deb")
 expand_icon = true
 
-[node name="SettingsButton" type="Button" parent="CanvasLayer"]
-custom_minimum_size = Vector2(0, 32)
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -70.0
-offset_bottom = 31.0
-grow_horizontal = 0
-text = "Settings"
-
 [node name="SettingsMenu" type="Control" parent="CanvasLayer"]
 process_mode = 3
 visible = false
@@ -655,6 +645,14 @@ text = "x3"
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 text = "x6"
+
+[node name="ClockLabel" type="Label" parent="CanvasLayer/SpeedBar"]
+layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Settings"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3

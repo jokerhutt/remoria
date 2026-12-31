@@ -29,7 +29,9 @@ public class World
     
     public StorageService StorageService { get; }
     public WorkforceService WorkforceService { get; }
-    
+
+    public GameClock Clock { get; } = new GameClock();
+
     private readonly Terrain[] _terrain;
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
     public List<Pawn> Pawns { get; } = new List<Pawn>();

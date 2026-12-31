@@ -53,6 +53,8 @@ public partial class Main : Node2D
     public override void _Process(double delta)
     {
         float simDelta = (float)delta * _gameSpeed;
+        
+        _world.Clock.Advance(simDelta);
 
         foreach (Pawn pawn in _world.Pawns)
         {
@@ -154,7 +156,7 @@ public partial class Main : Node2D
         
         // Settings UI
         SettingsMenu settingsMenu = GetNode<SettingsMenu>("CanvasLayer/SettingsMenu");
-        Button settingsButton = GetNode<Button>("CanvasLayer/SettingsButton");
+        Button settingsButton = GetNode<Button>("CanvasLayer/SpeedBar/SettingsButton");
         settingsButton.Pressed += settingsMenu.Open;
         
         // Room Planner UI
@@ -183,6 +185,12 @@ public partial class Main : Node2D
         GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed6Button").Pressed += () => SetGameSpeed(6f);
+        
+        // Clock UI
+        Label clockLabel = GetNode<Label>("CanvasLayer/SpeedBar/ClockLabel");
+        Action updateClock = () => clockLabel.Text = $"Day {_world.Clock.Day}, {_world.Clock.Hour:00}:00";
+        updateClock();
+        _world.Clock.HourPassed += updateClock;
 
         // Event Handleres
         
