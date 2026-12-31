@@ -145,9 +145,43 @@ public class DefLoader
                 errors.Add($"{id}: sprite must be [column, row]");
                 continue;
             }
+            
+            
 
             Vector2I size = new Vector2I(json.Size[0], json.Size[1]);
             Vector2I sprite = new Vector2I(json.Sprite[0], json.Sprite[1]);
+            
+            List<StructurePart> parts = new List<StructurePart>();
+            if (json.Parts == null)
+            {
+                parts.Add(new StructurePart(Vector2I.Zero, PartRole.Body, sprite));   // single tile
+            }
+            else
+            {
+                bool partsOk = true;
+                foreach (PartJson part in json.Parts)
+                {
+                    if (part.At == null || part.At.Length != 2 || part.Sprite == null || part.Sprite.Length != 2
+                        || !Enum.TryParse(part.Role, true, out PartRole role))
+                    {
+                        errors.Add($"{id}: each part needs at [x, y], a role and sprite [column, row]");
+                        partsOk = false;
+                        break;
+                    }
+                    Vector2I at = new Vector2I(part.At[0], part.At[1]);
+                    if (at.X < 0 || at.Y < 0 || at.X >= size.X || at.Y >= size.Y)
+                    {
+                        errors.Add($"{id}: part at {at} is outside its size {size}");
+                        partsOk = false;
+                        break;
+                    }
+                    parts.Add(new StructurePart(at, role, new Vector2I(part.Sprite[0], part.Sprite[1])));
+                }
+                if (!partsOk)
+                {
+                    continue;
+                }
+            }
             
             HarvestInfo harvest = null;
             if (json.Harvest != null)
@@ -198,7 +232,7 @@ public class DefLoader
             }
             
             
-            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, storage, cost, json.BuildTime, json.Workers));
+            StructureInfo.Register(new StructureInfo(id, kind, json.BlocksMovement, size, json.MaxHp, sprite, harvest, storage, cost, json.BuildTime, json.Workers, parts));
         }
         
     }

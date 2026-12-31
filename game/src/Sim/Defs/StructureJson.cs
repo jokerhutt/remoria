@@ -16,6 +16,7 @@ internal class StructureJson
     public StorageJson Storage { get; set; }
     
     public float Workers { get; set; }
+    public List<PartJson> Parts { get; set; }
     
     
 }

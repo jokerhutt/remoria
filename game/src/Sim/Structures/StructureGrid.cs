@@ -23,16 +23,30 @@ public class StructureGrid
    }
    
    
-   public void Place(StructureInfo info, Vector2I tile)
+   public void Place(StructureInfo info, Vector2I origin)
    {
-      _structures[tile.Y * Width + tile.X] = new Structure(info, tile);
-      Changed?.Invoke(tile);
+      Structure structure = new Structure(info, origin);
+      foreach (StructurePart part in structure.Parts)
+      {
+         Vector2I tile = origin + part.Offset;
+         _structures[tile.Y * Width + tile.X] = structure;
+         Changed?.Invoke(tile);
+      }
    }
     
    public void Remove(Vector2I tile)
    {
-      _structures[tile.Y * Width + tile.X] = null;
-      Changed?.Invoke(tile);
+      Structure structure = Get(tile);
+      if (structure == null)
+      {
+         return;
+      }
+      foreach (StructurePart part in structure.Parts)
+      {
+         Vector2I partTile = structure.Origin + part.Offset;
+         _structures[partTile.Y * Width + partTile.X] = null;
+         Changed?.Invoke(partTile);
+      }
    }
    
 }

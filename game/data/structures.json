@@ -76,8 +76,12 @@
     "kind": "Furniture",
     "blocksMovement": true,
     "size": [
-      1,
+      2,
       1
+    ],
+    "parts": [
+      {"at": [0, 0], "role": "station", "sprite": [4, 0]},
+      {"at": [1, 0], "role": "dropoff", "sprite": [5, 0]}
     ],
     "maxHp": 80,
     "sprite": [

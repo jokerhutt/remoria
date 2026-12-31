@@ -23,10 +23,11 @@ public class StructureInfo : IBuildable
     public Dictionary<ItemInfo, int> Cost { get; }
     public float BuildTime { get; }
     public StorageInfo Storage { get; }
+    public List<StructurePart> Parts { get; }
 
     public BuildLayer Layer => BuildLayer.Structure;
 
-    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime, float workers)
+    public StructureInfo(string id, StructureKind kind, bool blocksMovement, Vector2I size, int maxHp, Vector2I sprite, HarvestInfo harvest, StorageInfo storage, Dictionary<ItemInfo, int> cost, float buildTime, float workers,  List<StructurePart> parts)
     {
         Id = id;
         Kind = kind;
@@ -39,6 +40,7 @@ public class StructureInfo : IBuildable
         Cost = cost;
         BuildTime = buildTime;
         Workers = workers;
+        Parts = parts;
     }
     
     private static readonly Dictionary<string, StructureInfo> ById = new Dictionary<string, StructureInfo>();
