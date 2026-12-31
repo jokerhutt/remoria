@@ -49,6 +49,7 @@ texture = ExtResource("4_tefeu")
 2:0/0 = 0
 3:0/0 = 0
 4:0/0 = 0
+5:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_tipki"]
 sources/0 = SubResource("TileSetAtlasSource_o6xl0")

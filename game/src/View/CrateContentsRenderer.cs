@@ -43,5 +43,23 @@ public partial class CrateContentsRenderer : Node2D
             DrawRect(new Rect2(origin + new Vector2(3, 1), new Vector2(10, 1)), BarBack);
             DrawRect(new Rect2(origin + new Vector2(3, 1), new Vector2(10 * fill, 1)), BarFill);
         }
+        
+        // dropoff tiles
+        for (int y = 0; y < _world.Height; y++)
+        {
+            for (int x = 0; x < _world.Width; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+                ItemStack stack = _world.Structures.GetDropoffContents(tile);
+                if (stack == null)
+                {
+                    continue;
+                }
+
+                Rect2 dest = new Rect2(tile * size, new Vector2(size, size));
+                Rect2 source = new Rect2(stack.Info.Sprite * size, new Vector2(size, size));
+                DrawTextureRectRegion(Items, dest, source);
+            }
+        }
     }
 }
