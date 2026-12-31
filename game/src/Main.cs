@@ -185,13 +185,9 @@ public partial class Main : Node2D
         GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed6Button").Pressed += () => SetGameSpeed(6f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed20Button").Pressed += () => SetGameSpeed(20f);
+        GetNode<ClockLabel>("CanvasLayer/SpeedBar/ClockLabel").Init(_world.Clock);
         
-        // Clock UI
-        Label clockLabel = GetNode<Label>("CanvasLayer/SpeedBar/ClockLabel");
-        Action updateClock = () => clockLabel.Text = $"Day {_world.Clock.Day}, {_world.Clock.Hour:00}:00";
-        updateClock();
-        _world.Clock.HourPassed += updateClock;
-
         // Event Handleres
         
         _world.Floors.Changed += tile => _floorRenderer.Render(_world);
