@@ -121,7 +121,7 @@ public partial class Main : Node2D
         
         Action<Room> openRoom = room =>
         {
-            if (room.Storage != null)
+            if (room.Type.IsWarehouse)
             {
                 _warehousePanel.Open(room);
             }

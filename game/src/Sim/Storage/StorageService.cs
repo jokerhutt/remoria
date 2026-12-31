@@ -197,8 +197,15 @@ public class StorageService
 
     public Vector2I? FindStorageTile(ItemInfo info)
     {
+        
         foreach (Room room in _rooms.All)
         {
+            
+            if (!room.Type.IsWarehouse)
+            {
+                continue;
+            }
+            
             Vector2I? tile = FindStorageTile(info, room);
             if (tile != null)
             {

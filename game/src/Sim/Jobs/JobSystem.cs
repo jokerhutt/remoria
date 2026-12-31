@@ -79,15 +79,19 @@ public class JobSystem
     {
         foreach (Room room in _world.Rooms.All)
         {
-            if (room.Workplace == null)
+            if (room.Workplace == null || room.Workplace.Workers.Count == 0)
             {
-                GD.Print($"No workplaces in room type of {room.Type}");
                 continue;
             }
 
-            if (room.Storage != null)
+            if (room.Type.IsWarehouse)
             {
                 CreateWarehouseHaulJobs(room);
+            }
+
+            if (room.Type.IsWorkshop)
+            {
+                CreateCraftJobs(room);
             }
         }
     }
@@ -124,7 +128,6 @@ public class JobSystem
             Vector2I? target = _world.StorageService.FindStorageTile(item.Info);
             if (target != null)
             {
-                GD.Print($"Added Job for {target.Value} at {tile}");
                 _jobs.Add(new HaulJob(tile, target.Value));
             }
         }
