@@ -10,19 +10,22 @@ namespace Remoria.Sim.Jobs;
 
 public enum CraftStep
 {
-    GoToInput,
-    GoToStation,
-    Work
+    Decide,       // is there enough on the drop-off?
+    GoToInput,    // fetch a load
+    FillDropoff,  // put the load down
+    Craft,        // take from the drop-off and work
+    Finish        // put the result in a crate
 }
 
 public class CraftJob : Job
 {
-    
+    private const int LoadsOnDropoff = 5;   // the drop-off holds 5 crafts' worth
+
     public Vector2I StationTile { get; }
     public Room Room { get; }
     public override Vector2I Target => StationTile;
 
-    private CraftStep _step = CraftStep.GoToInput;
+    private CraftStep _step = CraftStep.Decide;
     private Vector2I? _sourceTile;
     private bool _sourceInCrate;
 
@@ -41,82 +44,89 @@ public class CraftJob : Job
 
         CraftInfo craft = Room.Type.Craft;
         Structure station = world.Structures.Get(StationTile);
-        if (station == null || station.Info != craft.Station)
+        Vector2I? dropoff = station?.NearestPartTile(PartRole.Dropoff, StationTile);
+        if (station == null || station.Info != craft.Station || dropoff == null)
         {
-            Fail(pawn, world);
+            Fail(pawn, world);   // the workbench is gone
             return;
         }
 
+        // one input type for now (a pawn carries one stack)
+        KeyValuePair<ItemInfo, int> input = First(craft.Inputs);
+        int capacity = input.Value * LoadsOnDropoff;
 
-        if (_step == CraftStep.GoToInput)
+        if (_step == CraftStep.Decide)
         {
-            FetchInput(pawn, world, pathfinder, craft);
-        } 
-        else if (_step == CraftStep.GoToStation)
+            ItemStack onDropoff = world.Structures.GetDropoffContents(dropoff.Value);
+            int have = onDropoff != null && onDropoff.Info == input.Key ? onDropoff.Count : 0;
+            _step = have >= input.Value ? CraftStep.Craft : CraftStep.GoToInput;
+        }
+        else if (_step == CraftStep.GoToInput)
         {
-            if (!GoNextTo(pawn, StationTile, world, pathfinder))
+            ItemStack onDropoff = world.Structures.GetDropoffContents(dropoff.Value);
+            int have = onDropoff == null ? 0 : onDropoff.Count;
+            FetchLoad(pawn, world, pathfinder, input.Key, capacity - have);
+        }
+        else if (_step == CraftStep.FillDropoff)
+        {
+            if (!GoTo(pawn, dropoff.Value, world, pathfinder))
             {
                 return;
             }
-
-            pawn.Carrying = null;
-            pawn.StartWork(craft.Time);
-            _step = CraftStep.Work;
+            pawn.Carrying.Count = world.Structures.PutInDropoff(dropoff.Value, pawn.Carrying.Info, pawn.Carrying.Count, capacity);
+            pawn.DropAll(world);   // anything that didn't fit
+            _step = CraftStep.Decide;
         }
-        else if (_step == CraftStep.Work)
+        else if (_step == CraftStep.Craft)
+        {
+            if (!GoTo(pawn, dropoff.Value, world, pathfinder))
+            {
+                return;
+            }
+            ItemStack taken = world.Structures.TakeFromDropoff(dropoff.Value, input.Value);
+            if (taken == null || taken.Count < input.Value)
+            {
+                Fail(pawn, world);   // someone used it up
+                return;
+            }
+            pawn.StartWork(craft.Time);
+            _step = CraftStep.Finish;
+        }
+        else if (_step == CraftStep.Finish)
         {
             StoreOutputs(world, craft);
             IsDone = true;
         }
     }
 
-    private void FetchInput(Pawn pawn, World world, Pathfinder pathfinder, CraftInfo craft)
+    // One trip: take up to `wanted` from the nearest crate or ground pile.
+    private void FetchLoad(Pawn pawn, World world, Pathfinder pathfinder, ItemInfo item, int wanted)
     {
-        foreach (KeyValuePair<ItemInfo, int> input in craft.Inputs)
+        if (_sourceTile == null)
         {
-            int carried = pawn.Carrying == null ? 0 : pawn.Carrying.Count;
-            int missing = input.Value - carried;
-            if (missing <= 0)
-            {
-                _step = CraftStep.GoToStation;
-                return;
-            }
-
+            _sourceTile = world.FindNearestSource(item, pawn.Tile, out _sourceInCrate);
             if (_sourceTile == null)
             {
-                _sourceTile = world.FindNearestSource(input.Key, pawn.Tile, out _sourceInCrate);
-                {
-                    Fail(pawn, world);
-                    return;
-                }
-            }
-
-            if (!GoTo(pawn, _sourceTile.Value, world, pathfinder))
-            {
+                Fail(pawn, world);   // none anywhere
                 return;
             }
-
-            ItemStack taken = world.TakeFromSource(_sourceTile.Value, _sourceInCrate, input.Key, missing);
-            _sourceTile = null;
-            if (taken == null)
-            {
-                return;
-            }
-
-            if (pawn.Carrying == null)
-            {
-                pawn.Carrying = taken;
-            }
-            else
-            {
-                pawn.Carrying.Count += taken.Count;
-            }
-
-            return;
-
         }
+
+        if (!GoTo(pawn, _sourceTile.Value, world, pathfinder))
+        {
+            return;
+        }
+
+        ItemStack taken = world.TakeFromSource(_sourceTile.Value, _sourceInCrate, item, Mathf.Min(wanted, item.StackSize));
+        _sourceTile = null;
+        if (taken == null)
+        {
+            return;   // gone: look again next frame
+        }
+        pawn.Carrying = taken;
+        _step = CraftStep.FillDropoff;
     }
-    
+
     private void StoreOutputs(World world, CraftInfo craft)
     {
         foreach (KeyValuePair<ItemInfo, int> output in craft.Outputs)
@@ -134,7 +144,12 @@ public class CraftJob : Job
         }
     }
 
-
-
-
+    private static KeyValuePair<ItemInfo, int> First(Dictionary<ItemInfo, int> items)
+    {
+        foreach (KeyValuePair<ItemInfo, int> pair in items)
+        {
+            return pair;
+        }
+        return default;
+    }
 }

@@ -173,16 +173,20 @@ public class JobSystem
     
     private bool CanCraft(Room room, CraftInfo craft, Vector2I station)
     {
-        foreach (ItemInfo input in craft.Inputs.Keys)
+        Structure bench = _world.Structures.Get(station);
+        Vector2I? dropoff = bench?.NearestPartTile(PartRole.Dropoff, station);
+
+        foreach (KeyValuePair<ItemInfo, int> input in craft.Inputs)
         {
-            if (_world.FindNearestSource(input, station, out bool _) == null)
+            ItemStack onDropoff = dropoff != null ? _world.Structures.GetDropoffContents(dropoff.Value) : null;
+            bool enoughOnDropoff = onDropoff != null && onDropoff.Info == input.Key && onDropoff.Count >= input.Value;
+            if (!enoughOnDropoff && _world.FindNearestSource(input.Key, station, out bool _) == null)
             {
                 return false;
             }
         }
         foreach (ItemInfo output in craft.Outputs.Keys)
         {
-            // if output crates are full, stop crafting
             if (_world.StorageService.FindOutputCrate(room, output) == null)
             {
                 return false;
