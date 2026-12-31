@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=42 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/UI/ResourceListUI.cs" id="19_y6deb"]
 [ext_resource type="Script" uid="uid://dawpf1h1q8bge" path="res://src/View/UI/WarehousePanel.cs" id="20_jscy8"]
 [ext_resource type="Script" uid="uid://sfwnnaxmi0j3" path="res://src/View/UI/WorkshopPanel.cs" id="24_og1vs"]
+[ext_resource type="Script" uid="uid://ukij2o53u3nb" path="res://src/View/UI/ClockLabel.cs" id="25_2wyq8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -211,16 +212,6 @@ tooltip_text = "Chop Trees"
 text = "Carpenter"
 icon = SubResource("AtlasTexture_y6deb")
 expand_icon = true
-
-[node name="SettingsButton" type="Button" parent="CanvasLayer"]
-custom_minimum_size = Vector2(0, 32)
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -70.0
-offset_bottom = 31.0
-grow_horizontal = 0
-text = "Settings"
 
 [node name="SettingsMenu" type="Control" parent="CanvasLayer"]
 process_mode = 3
@@ -655,6 +646,20 @@ text = "x3"
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 text = "x6"
+
+[node name="Speed20Button" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+text = "x20"
+
+[node name="ClockLabel" type="Label" parent="CanvasLayer/SpeedBar"]
+layout_mode = 2
+script = ExtResource("25_2wyq8")
+
+[node name="SettingsButton" type="Button" parent="CanvasLayer/SpeedBar"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Settings"
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3
