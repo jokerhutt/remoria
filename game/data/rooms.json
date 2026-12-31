@@ -1,5 +1,6 @@
 
 
 {
-  "warehouse": {"core": ["crate"]}
+  "warehouse": {"core": ["crate"]},
+  "carpenter": {"core": ["workbench", "crate"], "craft": {"station": "workbench", "inputs": {"wood": 2}, "outputs": {"furniture": 1}, "time": 5}}
 }

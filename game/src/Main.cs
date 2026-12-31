@@ -36,6 +36,7 @@ public partial class Main : Node2D
     private RoomHoverRenderer _roomHoverRenderer;
 
     private WarehousePanel _warehousePanel;
+    private WorkshopPanel _workshopPanel;
     
 
     private JobSystem _jobSystem;
@@ -65,7 +66,6 @@ public partial class Main : Node2D
         
         // Load JSON defs
         DefLoader.LoadAll();
-        GD.Print(StructureInfo.Get("crate").Room.Id);
         
         // Init World
         _world = new World(20, 20);
@@ -119,12 +119,22 @@ public partial class Main : Node2D
         
         _warehousePanel = GetNode<WarehousePanel>("CanvasLayer/WarehousePanel");
         _warehousePanel.Init(_world);
+
+        _workshopPanel = GetNode<WorkshopPanel>("CanvasLayer/WorkshopPanel");
+        _workshopPanel.Init(_world);
         
         Action<Room> openRoom = room =>
         {
-            if (room.Storage != null)
+            if (room.Type.IsWarehouse)
             {
+                _warehousePanel.Close();
                 _warehousePanel.Open(room);
+            }
+
+            if (room.Type.IsWorkshop)
+            {
+                _warehousePanel.Close();
+                _workshopPanel.Open(room);
             }
         };
         
@@ -157,11 +167,22 @@ public partial class Main : Node2D
             _toolController.SetTool(tool);
             tool.Finished += _toolController.ResetTool;
         };
+
+        Button carpenterButton = GetNode<Button>("CanvasLayer/OrderBar/CarpenterButton");
+        carpenterButton.Pressed += () =>
+        {
+            RoomTool tool = new RoomTool(_world, RoomTypeInfo.Get("carpenter"));
+            _roomPlanPanel.Attach(tool);
+            _roomPlanRenderer.Attach(tool);
+            _toolController.SetTool(tool);
+            tool.Finished += _toolController.ResetTool;
+        };
         
         GetNode<Button>("CanvasLayer/SpeedBar/PauseButton").Pressed += () => SetGameSpeed(0f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed1Button").Pressed += () => SetGameSpeed(1f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed2Button").Pressed += () => SetGameSpeed(2f);
         GetNode<Button>("CanvasLayer/SpeedBar/Speed3Button").Pressed += () => SetGameSpeed(3f);
+        GetNode<Button>("CanvasLayer/SpeedBar/Speed6Button").Pressed += () => SetGameSpeed(6f);
 
         // Event Handleres
         
@@ -193,12 +214,10 @@ public partial class Main : Node2D
         
         for (int i = 12; i < 16; i++)
         {
-            _world.Structures.Place(StructureInfo.Get("stone_wall"), new Vector2I(i, 10));
-        }
-
-        for (int i = 12; i < 16; i++)
-        {
-            _world.Structures.Place(StructureInfo.Get("tree"), new Vector2I(i, 16));
+            for (int j = 13; j < 19; j++)
+            {
+                _world.Structures.Place(StructureInfo.Get("tree"), new Vector2I(i, j));
+            }
         }
         
         _world.Items.Add(ItemInfo.Get("grain"), 40, new Vector2I(5, 14));

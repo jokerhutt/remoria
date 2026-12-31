@@ -7,6 +7,32 @@ public class RoomTypeInfo
 {
     public string Id { get; }
     public List<StructureInfo> Core { get; }
+    public CraftInfo Craft { get; }
+
+    public bool IsWorkshop => Craft != null;
+    public bool IsWarehouse => HasStorage && Craft == null;
+    
+    public RoomTypeInfo(string id, List<StructureInfo> core, CraftInfo craft)
+    {
+        Id = id;
+        Core = core;
+        Craft = craft;
+    }
+    
+    public bool HasWorkers
+    {
+        get
+        {
+            foreach (StructureInfo furniture in Core)
+            {
+                if (furniture.Workers > 0f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
     
     public bool HasStorage
     {
@@ -24,11 +50,7 @@ public class RoomTypeInfo
     }
     
 
-    public RoomTypeInfo(string id, List<StructureInfo> core)
-    {
-        Id = id;
-        Core = core;
-    }
+
 
     public bool Allows(StructureInfo furniture)
     {

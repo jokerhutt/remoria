@@ -30,13 +30,18 @@ public class RoomPlan
         Doors.RemoveWhere(tile => !Area.IsWall(tile) || Area.IsCorner(tile));
 
         List<Vector2I> outside = new List<Vector2I>();
-        foreach (Vector2I tile in Furniture.Keys)
+        foreach (KeyValuePair<Vector2I, StructureInfo> pair in Furniture)
         {
-            if (!Area.IsInside(tile))
+            foreach (StructurePart part in pair.Value.Parts)
             {
-                outside.Add(tile);
+                if (!Area.IsInside(pair.Key + part.Offset))
+                {
+                    outside.Add(pair.Key);
+                    break;
+                }
             }
         }
+        
         foreach (Vector2I tile in outside)
         {
             Furniture.Remove(tile);
@@ -48,6 +53,21 @@ public class RoomPlan
         if (Doors.Count == 0)
         {
             return "Needs a door";
+        }
+        return null;
+    }
+    
+    public Vector2I? FurnitureOriginAt(Vector2I tile)
+    {
+        foreach (KeyValuePair<Vector2I, StructureInfo> pair in Furniture)
+        {
+            foreach (StructurePart part in pair.Value.Parts)
+            {
+                if (pair.Key + part.Offset == tile)
+                {
+                    return pair.Key;
+                }
+            }
         }
         return null;
     }

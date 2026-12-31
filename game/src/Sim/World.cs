@@ -28,6 +28,7 @@ public class World
     // Services
     
     public StorageService StorageService { get; }
+    public WorkforceService WorkforceService { get; }
     
     private readonly Terrain[] _terrain;
     private readonly HashSet<Vector2I> _harvestMarks = new HashSet<Vector2I>();
@@ -48,6 +49,7 @@ public class World
         
         // services
         StorageService = new StorageService(Structures, Rooms);
+        WorkforceService = new WorkforceService(Structures, Pawns);
 
     }
 
@@ -67,6 +69,18 @@ public class World
         if (info.Layer == BuildLayer.Floor)
         {
             return Floors.Get(tile) == null;
+        }
+        if (info is StructureInfo structure)
+        {
+            foreach (StructurePart part in structure.Parts)
+            {
+                Vector2I partTile = tile + part.Offset;
+                if (!InBounds(partTile) || Structures.Get(partTile) != null)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
         return Structures.Get(tile) == null;
     }
@@ -109,6 +123,32 @@ public class World
                 }
             }
         }
+    }
+    
+    public List<Vector2I> GetStations(Room room)
+    {
+        List<Vector2I> stations = new List<Vector2I>();
+        if (room.Type.Craft == null)
+        {
+            return stations;
+        }
+
+        Rect2I inside = room.Area.Interior;
+        for (int y = inside.Position.Y; y < inside.End.Y; y++)
+        {
+            for (int x = inside.Position.X; x < inside.End.X; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+                Structure structure = Structures.Get(tile);
+                if (structure != null && structure.Info == room.Type.Craft.Station)
+                {
+                    stations.Add(tile);
+                }
+            }
+        }
+
+        return stations;
+
     }
     
     public void SetAllocation(Room room, ItemInfo item, int crates)
@@ -163,7 +203,11 @@ public class World
 
         if (structure != null && structure.Info.BlocksMovement)
         {
-            return false;
+            StructurePart part = structure.PartAt(tile);
+            if (part == null || part.Role != PartRole.Dropoff)
+            {
+                return false;
+            }
         }
         
         Terrain terrain = GetTerrain(tile.X, tile.Y);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Remoria.Sim.Rooms;
 using Remoria.Sim.Structures;
@@ -63,9 +64,15 @@ public partial class RoomPlanRenderer : Node2D
                 {
                     info = StructureInfo.Get("stone_wall");
                 }
-                else if (plan.Furniture.TryGetValue(tile, out StructureInfo furniture))
+                
+                foreach (KeyValuePair<Vector2I, StructureInfo> pair in plan.Furniture)
                 {
-                    info = furniture;
+                    foreach (StructurePart part in pair.Value.Parts)
+                    {
+                        Rect2 dest = new Rect2((pair.Key + part.Offset) * size, new Vector2(size, size));
+                        Rect2 source = new Rect2(part.Sprite * size, new Vector2(size, size));
+                        DrawTextureRectRegion(Structures, dest, source, Ghost);
+                    }
                 }
 
                 if (info != null)

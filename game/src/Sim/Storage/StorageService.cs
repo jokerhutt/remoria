@@ -126,6 +126,17 @@ public class StorageService
         return totals;
     }
 
+    public int GetFreeSpace(Vector2I crate)
+    {
+        ItemStack existing = GetCrateContents(crate);
+        int stored = existing == null ? 0 : existing.Count;
+        return GetCapacity(crate) - stored;
+    }
+    
+
+
+
+
     // --- crates and allocation ---
 
     public void SetAllocation(Room room, ItemInfo item, int crates)
@@ -153,6 +164,23 @@ public class StorageService
         }
         return crates;
     }
+    
+    public Vector2I? FindOutputCrate(Room room, ItemInfo item)
+    {
+        foreach (Vector2I crate in GetCrates(room))
+        {
+            ItemStack existing = GetCrateContents(crate);
+            if (existing == null)
+            {
+                return crate;
+            }
+            if (existing.Info == item && existing.Count < GetCapacity(crate))
+            {
+                return crate;
+            }
+        }
+        return null;
+    }
 
     public Dictionary<Vector2I, ItemInfo> GetCrateAssignments(Room room)
     {
@@ -178,24 +206,37 @@ public class StorageService
 
     // --- questions the jobs ask ---
 
-    // a crate assigned to this item with room left
-    public Vector2I? FindStorageTile(ItemInfo info)
+    public Vector2I? FindStorageTile(ItemInfo info, ISet<Vector2I> skip = null)
     {
+        
         foreach (Room room in _rooms.All)
         {
-            foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+            
+            if (!room.Type.IsWarehouse)
             {
-                if (crate.Value != info)
-                {
-                    continue;
-                }
-
-                ItemStack existing = GetCrateContents(crate.Key);
-                int stored = existing == null ? 0 : existing.Count;
-                if (stored < GetCapacity(crate.Key))
-                {
-                    return crate.Key;
-                }
+                continue;
+            }
+            
+            Vector2I? tile = FindStorageTile(info, room, skip);
+            if (tile != null)
+            {
+                return tile;
+            }
+        }
+        return null;
+    }
+    
+    public Vector2I? FindStorageTile(ItemInfo info, Room room, ISet<Vector2I> skip = null)
+    {
+        foreach (KeyValuePair<Vector2I, ItemInfo> crate in GetCrateAssignments(room))
+        {
+            if (crate.Value != info || (skip != null && skip.Contains(crate.Key)))
+            {
+                continue;
+            }
+            if (GetFreeSpace(crate.Key) > 0)
+            {
+                return crate.Key;
             }
         }
         return null;

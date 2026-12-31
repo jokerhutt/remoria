@@ -80,14 +80,25 @@ public class RoomTool : ITool
         }
         else if (Brush == RoomBrush.Furniture)
         {
-            if (!Plan.Area.IsInside(tile) || !_type.Allows(SelectedFurniture))
+            Vector2I? existing = Plan.FurnitureOriginAt(tile);
+            if (existing != null)
+            {
+                Plan.Furniture.Remove(existing.Value);   // click on furniture = remove it
+                return;
+            }
+            if (!_type.Allows(SelectedFurniture))
             {
                 return;
             }
-            if (!Plan.Furniture.Remove(tile))
+            foreach (StructurePart part in SelectedFurniture.Parts)
             {
-                Plan.Furniture[tile] = SelectedFurniture;
+                Vector2I partTile = tile + part.Offset;
+                if (!Plan.Area.IsInside(partTile) || Plan.FurnitureOriginAt(partTile) != null)
+                {
+                    return; 
+                }
             }
+            Plan.Furniture[tile] = SelectedFurniture;
         }
     }
     
