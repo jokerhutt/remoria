@@ -70,6 +70,18 @@ public class World
         {
             return Floors.Get(tile) == null;
         }
+        if (info is StructureInfo structure)
+        {
+            foreach (StructurePart part in structure.Parts)
+            {
+                Vector2I partTile = tile + part.Offset;
+                if (!InBounds(partTile) || Structures.Get(partTile) != null)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
         return Structures.Get(tile) == null;
     }
     
@@ -191,7 +203,11 @@ public class World
 
         if (structure != null && structure.Info.BlocksMovement)
         {
-            return false;
+            StructurePart part = structure.PartAt(tile);
+            if (part == null || part.Role != PartRole.Dropoff)
+            {
+                return false;
+            }
         }
         
         Terrain terrain = GetTerrain(tile.X, tile.Y);

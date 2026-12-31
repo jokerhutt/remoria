@@ -19,7 +19,8 @@ public partial class StructureRenderer : TileMapLayer
 
                 if (structure != null)
                 {
-                    SetCell(tile, 0, structure.Info.Sprite);
+                    StructurePart part = structure.PartAt(tile);
+                    SetCell(tile, 0, part != null ? part.Sprite : structure.Info.Sprite);
                 }
             }
         }
