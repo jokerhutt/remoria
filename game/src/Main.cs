@@ -36,6 +36,7 @@ public partial class Main : Node2D
     private RoomHoverRenderer _roomHoverRenderer;
 
     private WarehousePanel _warehousePanel;
+    private WorkshopPanel _workshopPanel;
     
 
     private JobSystem _jobSystem;
@@ -118,12 +119,22 @@ public partial class Main : Node2D
         
         _warehousePanel = GetNode<WarehousePanel>("CanvasLayer/WarehousePanel");
         _warehousePanel.Init(_world);
+
+        _workshopPanel = GetNode<WorkshopPanel>("CanvasLayer/WorkshopPanel");
+        _workshopPanel.Init(_world);
         
         Action<Room> openRoom = room =>
         {
             if (room.Type.IsWarehouse)
             {
+                _warehousePanel.Close();
                 _warehousePanel.Open(room);
+            }
+
+            if (room.Type.IsWorkshop)
+            {
+                _warehousePanel.Close();
+                _workshopPanel.Open(room);
             }
         };
         

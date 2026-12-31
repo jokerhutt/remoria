@@ -125,6 +125,10 @@ public class StorageService
         }
         return totals;
     }
+    
+
+
+
 
     // --- crates and allocation ---
 

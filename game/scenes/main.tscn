@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=4 uid="uid://hue5imi0234o"]
+[gd_scene load_steps=41 format=4 uid="uid://hue5imi0234o"]
 
 [ext_resource type="Script" uid="uid://gq8pya0tlwxp" path="res://src/View/PawnRenderer.cs" id="1_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://ds7mnmlcjo37v" path="res://assets/tiles/terrain.png" id="1_sugp2"]
@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://wn3voop6lbhn" path="res://src/View/UI/RoomPlanPanel.cs" id="19_gqmmt"]
 [ext_resource type="Script" uid="uid://dkvvx1f8atr5x" path="res://src/View/UI/ResourceListUI.cs" id="19_y6deb"]
 [ext_resource type="Script" uid="uid://dawpf1h1q8bge" path="res://src/View/UI/WarehousePanel.cs" id="20_jscy8"]
+[ext_resource type="Script" uid="uid://sfwnnaxmi0j3" path="res://src/View/UI/WorkshopPanel.cs" id="24_og1vs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tefeu"]
 texture = ExtResource("1_sugp2")
@@ -460,6 +461,165 @@ layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 14
 columns = 2
+
+[node name="WorkshopPanel" type="PanelContainer" parent="CanvasLayer"]
+visible = false
+custom_minimum_size = Vector2(520, 0)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_warehouse")
+theme_override_styles/panel = SubResource("StyleBoxFlat_warehouse")
+script = ExtResource("24_og1vs")
+ItemsTexture = ExtResource("6_85g3d")
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/WorkshopPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("15_jkv2x")
+theme_override_font_sizes/font_size = 32
+text = "Workshop"
+
+[node name="CloseButton" type="Button" parent="CanvasLayer/WorkshopPanel/VBox/Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="Workers" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+
+[node name="WorkersLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Workers"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Workers"
+
+[node name="Minus" type="Button" parent="CanvasLayer/WorkshopPanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Workers"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Plus" type="Button" parent="CanvasLayer/WorkshopPanel/VBox/Workers"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "+"
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+
+[node name="Recipe" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RecipeLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Recipe"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Recipe"
+
+[node name="Inputs" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox/Recipe"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Arrow" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Recipe"]
+layout_mode = 2
+text = "->"
+
+[node name="Outputs" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox/Recipe"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Time" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TimeLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Time"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Time"
+
+[node name="Value" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Time"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Rate" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RateLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Rate"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Output"
+
+[node name="Value" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Rate"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+
+[node name="Stock" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StockLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Stock"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Input"
+
+[node name="Value" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Stock"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Storage" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StorageLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Storage"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Storage"
+
+[node name="Value" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Storage"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Status" type="HBoxContainer" parent="CanvasLayer/WorkshopPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StatusLabel" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Status"]
+modulate = Color(1, 1, 1, 0.7)
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Status"
+
+[node name="Value" type="Label" parent="CanvasLayer/WorkshopPanel/VBox/Status"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="SpeedBar" type="HBoxContainer" parent="CanvasLayer"]
 anchors_preset = 1

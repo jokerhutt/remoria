@@ -113,6 +113,32 @@ public class World
         }
     }
     
+    public List<Vector2I> GetStations(Room room)
+    {
+        List<Vector2I> stations = new List<Vector2I>();
+        if (room.Type.Craft == null)
+        {
+            return stations;
+        }
+
+        Rect2I inside = room.Area.Interior;
+        for (int y = inside.Position.Y; y < inside.End.Y; y++)
+        {
+            for (int x = inside.Position.X; x < inside.End.X; x++)
+            {
+                Vector2I tile = new Vector2I(x, y);
+                Structure structure = Structures.Get(tile);
+                if (structure != null && structure.Info == room.Type.Craft.Station)
+                {
+                    stations.Add(tile);
+                }
+            }
+        }
+
+        return stations;
+
+    }
+    
     public void SetAllocation(Room room, ItemInfo item, int crates)
     {
         StorageService.SetAllocation(room, item, crates);
